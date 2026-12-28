@@ -5,6 +5,7 @@ import { sceneNote, scores } from './scene-notes.mjs';
 
 const web = process.argv.includes('--public');
 const viewer = web ? '../' : '3D.html';
+const videoFolder = web ? 'https://jejelabs.com/dreamclass/notes/clips' : 'camp-audio/notes';
 const csvHeader = [
   '번호',
   '구분',
@@ -80,9 +81,17 @@ async function card(day, [id, title, description]) {
     ? fileLink('camp-audio', note.effect, note.sync ? '동기화 WAV' : '공통 WAV')
     : '';
   const media = web ? '' : fileLink('spirit-video', note.movie, 'MOV') + audio;
-  const openScene = `<a class="play" href="${viewer}#spirits/${id}">3D 장면 보기 →</a>`;
+  const openScene = `<a class="play" href="${viewer}#spirits/${id}">3D로 크게 보기 →</a>`;
   return `<article class="scene" id="${id}">
-    <div class="still"><img alt="${escapeHtml(description)}" src="${image}"><span>${number}</span></div>
+    <div class="still">
+      <div class="preview">
+        <img alt="${escapeHtml(description)}" src="${image}" width="480" height="408">
+        <video autoplay muted loop playsinline preload="none" data-src="${videoFolder}/${id}.mp4"
+          aria-label="${escapeHtml(title)} · 5초 무음 반복"></video>
+      </div>
+      <span>${number}</span>
+      <button type="button" class="loop-toggle" hidden></button>
+    </div>
     <div class="copy"><h3>${escapeHtml(title)}</h3>
     <blockquote><b>자막 후보</b> “${escapeHtml(note.line)}”</blockquote>
     <p>${escapeHtml(note.edit)}</p><p class="sound"><b>소리</b> ${escapeHtml(note.sound)}</p>
@@ -102,15 +111,16 @@ const sections = [];
 for (const day of spiritDays) sections.push(await section(day));
 const nav = spiritDays.map((day) => `<a href="#${day.id}">${day.label}</a>`).join('');
 const style = await readFile('src/editing-guide.css', 'utf8');
+const playback = await readFile('src/notes-loops.js', 'utf8');
 const intro = web
-  ? `<p>기본 영혼 · 1~4일차 · 단체　/　총 ${csvRows.length - 1}개 장면</p>
+  ? `<p>기본 영혼 · 1~4일차 · 단체　/　총 ${csvRows.length - 1}개 장면 · 5초 무음 반복</p>
      <div class="tools"><a href="../#spirits">영혼 장면 보기</a><a href="../">3D 뷰어</a><a href="../#gallery">사진 모음</a></div>`
   : `<p>투명 영상 ${csvRows.length - 1}개 · 각 5초 · 30 fps · ProRes 4444</p>
 <div class="tools"><a href="camp-audio/preview.mp4">▶　60초 미리보기</a>
 <a href="camp-audio/meals-preview.mp4">점심·저녁 미리보기</a>
 <a href="3D.html#spirits">3D 장면 보기</a><a href="장면목록.csv" download>편집표 CSV 저장</a></div>`;
 const timing = web
-  ? '<p><b>시점</b> 각 장면은 5초마다 반복됩니다. 편집 코멘트에 적힌 시간은 장면이 시작된 순간부터 셉니다.</p>'
+  ? '<p><b>재생</b> 각 장면은 화면에 보이면 자동으로 반복 재생됩니다. 오른쪽 아래 버튼으로 원하는 순간에 멈출 수 있습니다.</p>'
   : '<p><b>시점</b> 코멘트의 시간은 각 MOV의 첫 프레임부터 셉니다. 동기화 WAV는 MOV와 나란히 시작하고, 공통 WAV는 원하는 순간에 넣어 주세요.</p>';
 const extras = web
   ? ''
@@ -131,7 +141,7 @@ ${sections.join('\n')}
 <section id="scores"><h2>일차별 음악 <span>${web ? '장면별 음악 사용 팁' : '미리 듣기와 편집용 WAV'}</span></h2>
 <div class="scores">${scores.map(trackRow).join('\n')}</div>
 ${extras}</section>
-</main>${footer}</body></html>`;
+</main>${footer}<script>${playback}</script></body></html>`;
 if (web) {
   await mkdir('notes', { recursive: true });
   await writeFile('notes/index.html', page);

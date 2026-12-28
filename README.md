@@ -78,7 +78,9 @@ node src/spirit-render.mjs day2-whisper day3-dreaming day4-spirit
 
 [기본 영혼](https://jejelabs.com/dreamclass/notes/#solo) · [1일차](https://jejelabs.com/dreamclass/notes/#day1) · [2일차](https://jejelabs.com/dreamclass/notes/#day2) · [3일차](https://jejelabs.com/dreamclass/notes/#day3) · [4일차](https://jejelabs.com/dreamclass/notes/#day4) · [단체](https://jejelabs.com/dreamclass/notes/#group)
 
-공개용 노트는 `node src/editing-guide.mjs --public`으로 생성합니다. 각 카드에서 해당 3D 장면으로 이동할 수 있습니다. 공개용 파일에는 영상과 음원, 개인 메모가 포함되지 않습니다.
+공개용 노트는 `node src/editing-guide.mjs --public`으로 생성합니다. 각 카드의 5초 무음 미리보기는 화면에 보이는 동안 반복 재생됩니다. 카드의 일시정지 버튼을 누르면 다시 재생할 때까지 정지합니다. **3D로 크게 보기**를 선택하면 해당 장면으로 바로 이동합니다.
+
+미리보기는 `python3 src/notes_previews.py`로 생성합니다. 편집용 MOV에서 만든 512×436, 30fps 무음 MP4가 `camp-audio/notes/`에 저장됩니다. 공개 페이지는 JejeLabs 웹 저장소의 `public/dreamclass/notes/clips/`에 있는 미리보기만 재생합니다. 편집용 원본과 개별 음원, 개인 메모는 로컬에 보관합니다.
 
 영혼 장면을 모두 렌더링한 뒤 `node src/editing-guide.mjs`를 실행하면 대표 이미지와 코멘트가 담긴 `편집노트.html`과 편집자가 메모를 남길 수 있는 `장면목록.csv`가 생성됩니다. 노트는 프로젝트 폴더에 두고 열어 주세요. 영상과 음원은 같은 폴더 아래의 `spirit-video/`, `camp-audio/`를 참조합니다.
 
