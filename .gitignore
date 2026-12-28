@@ -1,0 +1,32 @@
+# Local dependencies and settings
+node_modules/
+.cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+*.log
+
+# Generated viewer, models and media
+/3D.html
+/models/
+/png/
+*.glb
+*.gltf
+*.blend*
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.avi
+*.mkv
+*.mp3
+*.wav
+*.m4a
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.zip

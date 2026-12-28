@@ -1,0 +1,20 @@
+{
+  "name": "dreamclass-winter-characters",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "models": "node src/export.mjs",
+    "stills": "uv run --script src/stills.py",
+    "sheets": "node src/sheets.mjs",
+    "viewer": "node src/viewer.mjs",
+    "animate": "node src/animate.mjs",
+    "preview": "node src/render.mjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.80",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
