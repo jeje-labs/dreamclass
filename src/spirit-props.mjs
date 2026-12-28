@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createCanvas } from './browser-canvas.mjs';
+import { wakeTime } from './spirit-acting.mjs';
 
 function labBadge() {
   const canvas = createCanvas(640, 400);
@@ -40,9 +41,7 @@ export function labCoat(actor) {
   };
 }
 
-export const popTime = 2.84;
-
-export function dreamBubble(pair, mentor) {
+export function dreamBubble(mentee) {
   const bubble = new THREE.Group();
   const glass = new THREE.MeshPhongMaterial({
     color: 0xa1e9ff,
@@ -57,26 +56,22 @@ export function dreamBubble(pair, mentor) {
   );
   shine.position.set(-0.116, 0.134, 0.19);
   bubble.add(shell, shine);
-  pair.add(bubble);
-  let wrist;
-  mentor.traverse((node) => {
-    if (node.userData.control === 'WristR') wrist = node;
+  let head;
+  mentee.traverse((node) => {
+    if (node.userData.control === 'Head') head = node;
   });
-  const start = new THREE.Vector3(-1.13, 2.83, 1.04);
-  const target = new THREE.Vector3();
+  const nose = head.children.find((node) => node.material?.name === 'chocolate');
+  head.add(bubble);
   return (time) => {
-    bubble.visible = time > 0.85 && time < popTime + 0.12;
+    bubble.visible = time >= 0 && time < wakeTime + 0.08;
     if (!bubble.visible) return;
-    wrist.getWorldPosition(target);
-    target.x -= 0.25;
-    target.z += 0.14;
-    const reach = THREE.MathUtils.smoothstep(time, 1.28, popTime);
-    bubble.position.lerpVectors(start, target, reach);
-    bubble.position.y += Math.sin(reach * Math.PI) * 0.14;
-    const pop = THREE.MathUtils.smoothstep(time, popTime, popTime + 0.12);
-    const inflate = THREE.MathUtils.smoothstep(time, 0.85, 2.5);
-    bubble.scale.setScalar(inflate * (1 + pop * 0.7));
-    glass.opacity = (1 - pop) * 0.54;
-    shine.visible = !pop;
+    const breath = 0.71 + 0.23 * Math.sin(time * 4 - 0.82);
+    const vanish = THREE.MathUtils.smoothstep(time, wakeTime - 0.025, wakeTime + 0.08);
+    const size = breath * (1 - vanish);
+    bubble.scale.setScalar(size * 250);
+    bubble.position.copy(nose.position);
+    bubble.position.x += 15 + size * 46;
+    bubble.position.y -= 9 + size * 34;
+    bubble.position.z += 15 + size * 35;
   };
 }

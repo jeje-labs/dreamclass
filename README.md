@@ -50,7 +50,7 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 ![몽몽이와 해몽이의 기본 영혼과 반짝이 버전](docs/examples/spirit-motion.png)
 
-영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 4개와 1~4일차 장면 12개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 각 영상은 720×720, 30fps, 5초입니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
+영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 4개, 1~4일차 장면 13개, 단체 장면 3개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 기본 영혼과 일차별 영상은 720×720, 단체 영상은 960×540입니다. 모두 30fps로 5초 동안 재생됩니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
 
 ```sh
 npm run spirits
@@ -62,6 +62,23 @@ npm run spirits
 node src/spirit-render.mjs mongmong-spirit mongmong-sparkles haemong-spirit haemong-sparkles
 node src/spirit-render.mjs day2-whisper day3-dreaming day4-spirit
 ```
+
+첫 인터뷰는 두 캐릭터가 같은 사람의 귀를 향해 몸을 숙이고 차례로 응원합니다. 화면 왼쪽으로 다가가는 장면은 `day2-whisper.mov`, 오른쪽으로 다가가는 장면은 `day2-whisper-right.mov`입니다. 1.8초에 몽몽이의 입이 인터뷰하는 분의 귀 옆에 오도록 영상을 배치해 주세요. 3.7초에 해몽이가 그 자리를 이어받습니다.
+
+### 음악과 효과음
+
+Python 3과 NumPy, FFmpeg가 필요합니다. 영혼 영상 렌더링을 마친 뒤 아래 순서로 실행해 주세요.
+
+```sh
+python3 src/camp_audio.py
+python3 src/camp_foley.py
+python3 src/camp_preview.py
+```
+
+- `camp-audio/bgm/`에 일차별 음악 4곡이 편집용 WAV와 감상용 MP3로 저장됩니다.
+- `camp-audio/sync/`의 5초짜리 WAV는 같은 이름의 MOV와 시작점을 맞춰 주세요. `day2-sleep`에서는 2.4초와 2.8초에 어깨를 두드립니다. 인터뷰에는 대사 없이 숨소리만 담았습니다.
+- `camp-audio/sfx/`에서 어깨 두드리기, 떠오르기, 별빛 효과음을 따로 고를 수 있습니다.
+- `camp-audio/preview.mp4`는 소리가 포함된 35초 미리보기입니다. 이후 `npm run viewer`를 실행하면 오프라인 HTML의 **영상** 탭에도 포함됩니다.
 
 ## 출력 명령
 

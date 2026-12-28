@@ -472,7 +472,8 @@ video {
   position: relative;
   min-height: 0;
 }
-#spirit-days button:first-child {
+#spirit-days button:first-child,
+#spirit-days button:last-child {
   grid-column: 1 / -1;
 }
 #spirit-canvas {

@@ -33,6 +33,7 @@
     sparkles: '영혼과 반짝이',
   };
   const clips = [
+    ['camp-preview.mp4', '캠프 · 음악과 효과음'],
     ['motion.mp4', '대화와 인사'],
     ['idle.mp4', '대기'],
     ['wave.mp4', '손 흔들기'],
@@ -104,6 +105,7 @@
 
   function selectClip(name) {
     video.pause();
+    video.muted = name !== 'camp-preview.mp4';
     video.src = asset(name);
     video.preload = 'metadata';
     video.load();

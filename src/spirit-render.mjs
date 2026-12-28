@@ -6,6 +6,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const threePath = 'node_modules/three/';
 const moduleNames = [
   'spirit-scenes',
+  'spirit-acting',
+  'spirit-group',
   'spirit-light',
   'spirit-float',
   'spirit-props',
@@ -87,7 +89,11 @@ try {
     if (!allScenes.includes(scene)) throw new Error('Unknown scene ' + scene);
     const folder = sourceDir + '/' + scene;
     await mkdir(folder, { recursive: true });
-    await page.evaluate((scene) => window.spirit.setScene(scene), scene);
+    await page.evaluate((scene) => {
+      if (scene.startsWith('group-')) window.spirit.resize(960, 540);
+      else window.spirit.resize(720, 720);
+      window.spirit.setScene(scene);
+    }, scene);
     for (let index = 0; index < frames; index++) {
       const image = await page.evaluate((time) => {
         window.spirit.renderAt(time);
@@ -114,6 +120,7 @@ try {
         '4',
         '-pix_fmt',
         'yuva444p10le',
+        ...(scene.startsWith('group-') ? ['-alpha_bits', '8', '-qscale:v', '9'] : []),
         video,
       ],
       { stdio: 'inherit' },

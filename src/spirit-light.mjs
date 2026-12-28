@@ -19,6 +19,7 @@ export function illuminate(pen, image, mask, role) {
   mask.globalCompositeOperation = 'copy';
   mask.drawImage(image, 0, 0);
   let tint = role === 'haemong' ? '#81e3ff' : '#ffc55a';
+  if (role === 'group') tint = '#ffeabf';
   if (role === 'both') {
     tint = mask.createLinearGradient(width * 0.44, 0, width * 0.56, 0);
     tint.addColorStop(0, '#ffc55a');

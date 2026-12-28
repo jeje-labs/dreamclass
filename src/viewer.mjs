@@ -19,6 +19,8 @@ const modules = [
   'outfit',
   'browser-canvas',
   'spirit-scenes',
+  'spirit-acting',
+  'spirit-group',
   'spirit-light',
   'spirit-float',
   'spirit-props',
@@ -57,6 +59,12 @@ async function embeddedMedia(videoDirectory) {
     const path = 'docs/examples/' + file;
     const type = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
     files[path] = 'data:' + type + ';base64,' + (await readFile(path, 'base64'));
+  }
+  try {
+    const preview = await readFile('camp-audio/preview.mp4', 'base64');
+    files['camp-preview.mp4'] = 'data:video/mp4;base64,' + preview;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
   }
   if (videoDirectory) {
     const available = await readdir(videoDirectory);

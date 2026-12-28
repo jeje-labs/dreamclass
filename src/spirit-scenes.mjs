@@ -3,7 +3,9 @@ import { cast } from './cast.mjs';
 import { studio } from './studio.mjs';
 import { bindActor, sample } from './motion.mjs';
 
-import { labCoat, dreamBubble, popTime } from './spirit-props.mjs';
+import { labCoat, dreamBubble } from './spirit-props.mjs';
+import { wakeup, whisper } from './spirit-acting.mjs';
+import { groupPlayers, groupScenes } from './spirit-group.mjs';
 import { createFloaters } from './spirit-float.mjs';
 import { dust, illuminate } from './spirit-light.mjs';
 import { createCanvas } from './browser-canvas.mjs';
@@ -59,12 +61,17 @@ export const spiritDays = [
       [
         'day2-sleep',
         '고교학점제 · 꾸벅꾸벅',
-        '몽몽이가 졸자 작은 꿈방울이 올라오고 해몽이가 살짝 깨워 줍니다.',
+        '해몽이가 어깨를 톡톡 두드리면 코끝의 거품이 사라지고 몽몽이가 눈을 뜹니다.',
       ],
       [
         'day2-whisper',
-        '첫 인터뷰 · 귓속말 응원',
-        '해몽이가 몽몽이의 귀 가까이에서 짧게 응원합니다.',
+        '첫 인터뷰 · 화면 왼쪽으로',
+        '화면 왼쪽에 인터뷰하는 사람의 귀가 오도록 놓아 주세요. 둘이 허리를 숙여 차례로 응원합니다.',
+      ],
+      [
+        'day2-whisper-right',
+        '첫 인터뷰 · 화면 오른쪽으로',
+        '화면 오른쪽에 인터뷰하는 사람의 귀가 오도록 놓아 주세요. 둘이 허리를 숙여 차례로 응원합니다.',
       ],
       [
         'day2-pharmacy',
@@ -112,6 +119,7 @@ export const spiritDays = [
       ],
     ],
   },
+  groupScenes,
 ];
 
 const sceneMap = new Map(
@@ -155,26 +163,6 @@ function spiritPose(sceneId, role, time) {
     pose.open = 0.2 + 0.18 * Math.max(0, Math.sin(time * 3));
     pose.armL = 0.22;
     pose.armR = 0.22;
-  } else if (sceneId === 'day2-sleep') {
-    if (!mentor) {
-      const wake = THREE.MathUtils.smoothstep(time, popTime, popTime + 0.16);
-      pose.blink = 1 - wake;
-      pose.nod = (0.115 + 0.07 * Math.sin(time * 4)) * (1 - wake) - wake * 0.08;
-      pose.roll = 0.08 * (1 - wake);
-      pose.open = wake * 0.45;
-      pose.brows = wake * 0.65;
-    } else {
-      pose.armR = 0.4 + 0.72 * THREE.MathUtils.smoothstep(time, 1.35, popTime);
-      pose.swingR = 0.45;
-      pose.elbowR = 0.25;
-      pose.gaze = -0.34;
-      pose.nod = -0.05;
-    }
-  } else if (sceneId === 'day2-whisper') {
-    pose.yaw = sign * 0.3;
-    pose.lean = mentor ? -0.07 : 0.055;
-    pose.gaze = sign * 0.48;
-    pose.open = mentor ? 0.3 + 0.14 * Math.sin(time * 4) : 0.05;
   } else if (sceneId === 'day2-pharmacy') {
     pose.yaw = sign * 0.2;
     pose.gaze = sign * 0.3;
@@ -240,9 +228,10 @@ function floatPose(pose, phase, amount) {
   return pose;
 }
 
-function frameCamera(camera, canvas, solo) {
+function frameCamera(camera, canvas, role) {
   const aspect = canvas.width / canvas.height;
-  const height = (solo ? 5.44 : 7.6) / Math.min(1, aspect);
+  const size = role === 'both' ? 7.6 : 5.44;
+  const height = role === 'group' ? Math.max(6.3, 11.8 / aspect) : size / Math.min(1, aspect);
   camera.aspect = aspect;
   camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 50));
   camera.position.set(0, 4.085, 24.94);
@@ -253,23 +242,28 @@ function frameCamera(camera, canvas, solo) {
 function dayActors(pair) {
   return pair.children.map((actor, index) => {
     const apply = bindActor(actor);
+    const scale = actor.scale.x;
     actor.traverse((node) => {
       if (node.userData.control === 'Backpack' || node.material?.name === 'knit lemon') {
         node.visible = false;
       }
     });
     return (id, time, phase) => {
+      actor.scale.setScalar(scale);
+      actor.position.z = 0;
+      if (id === 'day2-sleep') return apply(wakeup(actor, time));
+      if (id.startsWith('day2-whisper')) {
+        actor.scale.setScalar(scale * 0.79);
+        return apply(whisper(actor, time, id.endsWith('-right') ? 1 : -1));
+      }
       const rise = id === 'day4-spirit' ? THREE.MathUtils.smoothstep(time, 0, 1.65) : 1;
-      const turn = id === 'day2-whisper' ? 0.48 : 0.19;
-      const spacing = id === 'day2-whisper' ? 1.22 : 1.61;
+      const turn = 0.19;
+      const spacing = 1.61;
       const sign = index ? 1 : -1;
       const wave = Math.sin(phase + index * 0.87);
       actor.rotation.y = -sign * turn + 0.04 * wave;
       actor.position.x = sign * spacing;
       actor.position.y = 0.08 * wave + (index ? 0 : 0.31) + (rise - 1) * 1.1;
-      if (index && id === 'day2-sleep') {
-        actor.position.y += 0.8 * (1 - THREE.MathUtils.smoothstep(time, 0.3, 2.2));
-      }
       const intro = 1 - THREE.MathUtils.smoothstep(time, 0.2, 1.05);
       const outro = THREE.MathUtils.smoothstep(time, 4.14, clipSeconds);
       const pose = spiritPose(id, actor.name, time);
@@ -304,12 +298,13 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
   const pair = cast(['mongmong', 'haemong']);
   const stage = new THREE.Group();
   const float = createFloaters(stage);
+  const playGroup = groupPlayers(stage);
   const actors = dayActors(pair);
   stage.add(pair);
   const view = await studio(image, stage);
   setupStage(view);
   const [mentee, mentor] = pair.children;
-  const bubble = dreamBubble(pair, mentor);
+  const bubble = dreamBubble(mentee);
   const dressMentor = labCoat(mentor);
   const dressMentee = labCoat(mentee);
   const lights = addNightLights(pair);
@@ -323,27 +318,29 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
     pair.visible = role === 'both';
     for (const light of lights) light.visible = id === 'day3-dreaming';
     dressMentor(id === 'day2-pharmacy');
-    frameCamera(view.camera, canvas, !pair.visible);
+    frameCamera(view.camera, canvas, role);
   }
 
   function resize(width, height) {
     canvas.width = mask.canvas.width = width;
     canvas.height = mask.canvas.height = height;
     view.renderer.setSize(width, height, false);
-    frameCamera(view.camera, canvas, !pair.visible);
+    frameCamera(view.camera, canvas, role);
   }
 
   function renderAt(seconds) {
     const time = seconds % clipSeconds;
     const phase = (2 * Math.PI * time) / clipSeconds;
     float(role, phase);
+    playGroup(sceneId, time);
     if (pair.visible) {
       for (const animate of actors) animate(sceneId, time, phase);
-      bubble(sceneId === 'day2-sleep' ? time : 0);
+      bubble(sceneId === 'day2-sleep' ? time : -1);
       dressMentee(sceneId === 'day2-pharmacy' && time > 2.55);
     }
     view.draw();
-    illuminate(pen, image, mask, role);
+    illuminate(pen, image, mask, sceneId === 'group-talk' ? 'mongmong' : role);
+    if (sceneId.startsWith('day2-whisper')) return;
     if (pair.visible || sceneId.endsWith('-sparkles')) dust(pen, phase, pair.visible);
   }
 
