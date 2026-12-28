@@ -234,6 +234,6 @@ async function start() {
   find('status').hidden = true;
 }
 start().catch((error) => {
-  find('status').textContent = '3D 화면을 열지 못했어. WebGL 2를 지원하는 브라우저로 열어 줘.';
+  find('status').textContent = '3D 화면을 열지 못했습니다. WebGL 2를 지원하는 브라우저에서 다시 열어 주세요.';
   console.error(error);
 });
