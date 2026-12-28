@@ -1,0 +1,59 @@
+.audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+.audio-row .listen {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #b9d9d2;
+  color: #155455;
+  background: #eaf5f0;
+  padding: 8px 13px;
+  border-radius: 24px;
+  cursor: pointer;
+}
+.audio-row .listen:hover {
+  border-color: #12575b;
+}
+.audio-row .listen[aria-pressed='true'] {
+  background: #12575b;
+  color: white;
+}
+.audio-row .listen:focus-visible {
+  outline: 3px solid #fc952e;
+}
+.audio-row details {
+  font-size: 12px;
+  color: #41676b;
+}
+.audio-row summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.audio-row details[open] {
+  flex-basis: 100%;
+}
+.audio-row p,
+.audio-source p {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.audio-source {
+  background: white;
+  border: 1px solid #dce5e2;
+  padding: 18px 20px;
+  border-radius: 16px;
+  margin-top: 16px;
+}
+.audio-row a,
+.audio-source a {
+  font-size: inherit;
+  color: #126366;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -2,6 +2,8 @@
   const visible = new Set();
   const pausedByUser = new Set();
 
+  const audio = sceneAudio(pausedByUser, syncPlayback);
+
   function showControl(video) {
     const button = video.closest('.still').querySelector('button');
     const title = video.closest('.scene').querySelector('h3').textContent;
@@ -15,12 +17,12 @@
   function syncPlayback(video) {
     if (document.hidden || !visible.has(video) || pausedByUser.has(video)) {
       video.autoplay = false;
+      audio.silence(video);
       video.pause();
       return;
     }
     // Defer the request itself until this scene is on screen.
     if (!video.hasAttribute('src')) video.src = video.dataset.src;
-    video.muted = true;
     video.autoplay = true;
     video.play().catch(() => {
       if (!video.error) showControl(video);

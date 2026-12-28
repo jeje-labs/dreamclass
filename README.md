@@ -92,9 +92,9 @@ node src/spirit-render.mjs flight-mongmong flight-haemong flight-together
 
 [기본 영혼](https://jejelabs.com/dreamclass/notes/#solo) · [1일차](https://jejelabs.com/dreamclass/notes/#day1) · [2일차](https://jejelabs.com/dreamclass/notes/#day2) · [3일차](https://jejelabs.com/dreamclass/notes/#day3) · [4일차](https://jejelabs.com/dreamclass/notes/#day4) · [단체](https://jejelabs.com/dreamclass/notes/#group)
 
-공개용 노트는 `node src/editing-guide.mjs --public`으로 생성합니다. 각 카드의 5초 무음 미리보기는 화면에 보이는 동안 반복 재생됩니다. 카드의 일시정지 버튼을 누르면 다시 재생할 때까지 정지합니다. **3D로 크게 보기**를 선택하면 해당 장면으로 바로 이동합니다.
+공개용 노트는 `node src/editing-guide.mjs --public`으로 생성합니다. 카드가 화면에 보이면 5초씩 무음으로 반복됩니다. **소리 듣기**를 누르면 선택한 장면만 처음부터 한 번 소리가 나고 다시 무음으로 돌아갑니다. **음원 출처**에서 사용한 곡과 구간, 효과음 출처를 확인할 수 있습니다. 카드의 일시정지 버튼을 누르면 다시 재생할 때까지 정지합니다. **3D로 크게 보기**를 선택하면 해당 장면으로 바로 이동합니다.
 
-미리보기는 `python3 src/notes_previews.py`로 생성합니다. 편집용 MOV에서 만든 512×436, 30fps 무음 MP4가 `camp-audio/notes/`에 저장됩니다. 공개 페이지는 JejeLabs 웹 저장소의 `public/dreamclass/notes/clips/`에 있는 미리보기만 재생합니다. 편집용 원본과 개별 음원, 개인 메모는 로컬에 보관합니다.
+미리보기는 `python3 src/notes_previews.py`로 생성합니다. 편집용 MOV에서 만든 512×436, 30fps 무음 MP4가 `camp-audio/notes/`에 저장됩니다. 아래의 음원 제작 단계를 마치면 배경음악과 효과음이 들어간 MP4가 `camp-audio/listen/`에 생성됩니다. 공개 페이지는 이 파일을 복사한 JejeLabs 웹 저장소의 `public/dreamclass/notes/clips/`에 있는 미리보기만 재생합니다. 편집용 원본과 개별 음원, 개인 메모는 로컬에 보관합니다.
 
 영혼 장면을 모두 렌더링한 뒤 `node src/editing-guide.mjs`를 실행하면 대표 이미지와 코멘트가 담긴 `편집노트.html`과 편집자가 메모를 남길 수 있는 `장면목록.csv`가 생성됩니다. 노트는 프로젝트 폴더에 두고 열어 주세요. 영상과 음원은 같은 폴더 아래의 `spirit-video/`, `camp-audio/`를 참조합니다.
 
@@ -102,16 +102,26 @@ node src/spirit-render.mjs flight-mongmong flight-haemong flight-together
 
 ### 음악과 효과음
 
-Python 3과 NumPy, FFmpeg가 필요합니다. 영혼 영상 렌더링을 마친 뒤 아래 순서로 실행해 주세요.
+Python 3, NumPy, Node.js, curl, FFmpeg가 필요합니다. 영혼 영상 렌더링을 마친 뒤 아래 순서로 실행해 주세요. 최초 실행 시 Kenney의 생활 효과음 8개와 라이선스를 다운로드합니다.
 
 ```sh
 python3 src/camp_audio.py
 python3 src/camp_foley.py
+python3 src/camp_cues.py
+python3 src/notes_previews.py
+python3 src/camp_soundtrack.py
 python3 src/camp_preview.py
+node src/editing-guide.mjs
+node src/editing-guide.mjs --public
 ```
 
+- `camp-audio/dreamclass-youtube.zip`에는 26개 장면의 합본과 효과음, 원곡 4개, 공통 효과음 3개, 2분 10초짜리 모아보기와 음원 출처표, 설명란 예시, 원본 라이선스가 들어 있습니다.
+- `camp-audio/mix/`의 WAV를 영상 첫 프레임에 맞추면 카드에서 들리는 배경음악과 효과음을 그대로 사용할 수 있습니다. 여러 컷에 걸쳐 한 곡을 사용하려면 합본 대신 `bgm/`과 `sync/`를 따로 편집해 주세요.
+- 배경음악은 프로젝트에서 AI의 도움을 받아 작곡하고 코드로 합성했습니다. 6개 장면의 옷깃, 책, 발걸음 효과음은 [Kenney Vleugels의 RPG Audio](https://kenney.nl/assets/rpg-audio)에서 가져왔습니다. [원본 라이선스](https://raw.githubusercontent.com/rowink/CC0-Sounds-Web/d1ec58d4340219a8c0f6b1e3b10a6738ff57478f/public/sounds/kenney_rpgaudio/License.txt)와 [CC0 1.0 안내](https://creativecommons.org/publicdomain/zero/1.0/deed.ko)를 확인할 수 있습니다. 상업적 사용과 편집이 가능하며 출처 표시는 선택입니다.
+- 촬영 현장의 다른 음악은 별도로 권리를 확인해 주세요. [YouTube Studio 업로드 검토](https://support.google.com/youtube/answer/57407?hl=ko)와 [AI 사용 공개 안내](https://support.google.com/youtube/answer/14328491?hl=ko)를 참고해 주세요.
+
 - `camp-audio/bgm/`에 일차별 음악 4곡이 편집용 WAV와 감상용 MP3로 저장됩니다.
-- `camp-audio/sync/`의 5초짜리 WAV는 같은 이름의 MOV와 시작점을 맞춰 주세요. `day2-sleep`에서는 2.4초와 2.8초에 어깨를 두드립니다. 인터뷰에는 대사 없이 숨소리만 담았습니다.
+- `camp-audio/sync/`의 5초짜리 WAV는 같은 이름의 MOV와 시작점을 맞춰 주세요. `day2-sleep`에서는 2.4초와 2.8초에 어깨를 두드립니다. 귓속말 장면에는 대사 없이 숨소리만 담았습니다.
 - `camp-audio/sfx/`에서 어깨 두드리기, 떠오르기, 별빛 효과음을 따로 고를 수 있습니다.
 - `camp-audio/preview.mp4`는 소리가 포함된 60초 미리보기입니다. `camp-audio/meals-preview.mp4`에는 점심과 저녁이 차례로 나옵니다. `camp-audio/team-preview.mp4`에서는 드림팀의 동작을 볼 수 있습니다. `camp-audio/whisper-preview.mp4`에서는 양방향 귓속말을 5초씩 볼 수 있습니다. `camp-audio/pharmacy-preview.mp4`는 전공 박람회의 두 장면을 5초씩 보여 드립니다. 다섯 영상 모두 `npm run viewer`를 실행하면 오프라인 HTML의 **영상** 탭에 포함됩니다.
 

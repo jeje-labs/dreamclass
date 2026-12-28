@@ -1,11 +1,12 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { spiritDays } from './spirit-scenes.mjs';
+import { audioRow, audioSources } from './audio-guide.mjs';
 import { sceneNote, scores } from './scene-notes.mjs';
 
 const web = process.argv.includes('--public');
 const viewer = web ? '../' : '3D.html';
-const videoFolder = web ? 'https://jejelabs.com/dreamclass/notes/clips' : 'camp-audio/notes';
+const videoFolder = web ? 'https://jejelabs.com/dreamclass/notes/clips' : 'camp-audio/listen';
 const csvHeader = [
   '번호',
   '구분',
@@ -80,9 +81,9 @@ async function card(day, [id, title, description]) {
     note.effect ? 'camp-audio/' + note.effect : '',
     '',
   ]);
-  const audio = note.effect
-    ? fileLink('camp-audio', note.effect, note.sync ? '동기화 WAV' : '공통 WAV')
-    : '';
+  const audio =
+    fileLink('camp-audio', note.effect, '효과음 WAV') +
+    fileLink('camp-audio/mix', id + '.wav', '음악과 효과음 WAV');
   const clean = note.cleanMovie ? fileLink('spirit-video', note.cleanMovie, note.cleanLabel) : '';
   const media = web ? '' : fileLink('spirit-video', note.movie, 'MOV') + clean + audio;
   const openScene = `<a class="play" href="${viewer}#spirits/${id}">3D로 크게 보기 →</a>`;
@@ -91,7 +92,7 @@ async function card(day, [id, title, description]) {
       <div class="preview">
         <img alt="${escapeHtml(description)}" src="${image}" width="480" height="408">
         <video autoplay muted loop playsinline preload="none" data-src="${videoFolder}/${id}.mp4"
-          aria-label="${escapeHtml(title)} · 5초 무음 반복"></video>
+          aria-label="${escapeHtml(title)} · 5초 반복 · 기본 무음"></video>
       </div>
       <span>${number}</span>
       <button type="button" class="loop-toggle" hidden></button>
@@ -99,6 +100,7 @@ async function card(day, [id, title, description]) {
     <div class="copy"><h3>${escapeHtml(title)}</h3>
     <blockquote><b>자막 후보</b> “${escapeHtml(note.line)}”</blockquote>
     <p>${escapeHtml(note.edit)}</p><p class="sound"><b>소리</b> ${escapeHtml(note.sound)}</p>
+    ${audioRow(id, title)}
     <div class="files">${openScene}${media}</div>
     </div></article>`;
 }
@@ -114,21 +116,29 @@ async function section(day) {
 const sections = [];
 for (const day of spiritDays) sections.push(await section(day));
 const nav = spiritDays.map((day) => `<a href="#${day.id}">${day.label}</a>`).join('');
-const style = await readFile('src/editing-guide.css', 'utf8');
-const playback = await readFile('src/notes-loops.js', 'utf8');
+const style =
+  (await readFile('src/editing-guide.css', 'utf8')) +
+  (await readFile('src/audio-controls.css', 'utf8'));
+const playback =
+  (await readFile('src/audio-controls.js', 'utf8')) +
+  (await readFile('src/notes-loops.js', 'utf8'));
 const intro = web
-  ? `<p>기본 영혼 · 1~4일차 · 단체　/　총 ${csvRows.length - 1}개 장면 · 5초 무음 반복</p>
+  ? `<p>기본 영혼 · 1~4일차 · 단체　/　총 ${csvRows.length - 1}개 장면 · 5초 반복 · 기본 무음</p>
      <div class="tools"><a href="../#spirits">영혼 장면 보기</a><a href="../">3D 뷰어</a><a href="../#gallery">사진 모음</a></div>`
   : `<p>투명 영상 ${csvRows.length - 1}개 장면 · 각 5초 · 30 fps · ProRes 4444</p>
-<div class="tools"><a href="camp-audio/preview.mp4">▶　60초 미리보기</a>
+<div class="tools"><a href="camp-audio/sound-preview.mp4">▶　${csvRows.length - 1}개 장면 소리 모아보기</a>
+<a href="camp-audio/dreamclass-youtube.zip" download>유튜브 편집용 음원 ZIP</a>
+<a href="camp-audio/음원출처.csv" download>음원 출처표</a>
+<a href="camp-audio/유튜브-설명란.txt" download>설명란 문구</a>
+<a href="camp-audio/preview.mp4">기존 60초 미리보기</a>
 <a href="camp-audio/meals-preview.mp4">점심·저녁 미리보기</a>
 <a href="3D.html#spirits">3D 장면 보기</a><a href="장면목록.csv" download>편집표 CSV 저장</a></div>`;
 const timing = web
   ? '<p><b>재생</b> 각 장면은 화면에 보이면 자동으로 반복 재생됩니다. 오른쪽 아래 버튼으로 원하는 순간에 멈출 수 있습니다.</p>'
-  : '<p><b>시점</b> 코멘트의 시간은 각 MOV의 첫 프레임부터 셉니다. 동기화 WAV는 MOV와 나란히 시작하고, 공통 WAV는 원하는 순간에 넣어 주세요.</p>';
+  : '<p><b>시점</b> 코멘트의 시간은 각 MOV의 첫 프레임부터 셉니다. 음악과 효과음이 함께 든 WAV 또는 효과음만 든 WAV 중 하나를 골라 MOV와 나란히 시작해 주세요.</p>';
 const extras = web
   ? ''
-  : `<p class="tip">어깨를 두드리는 소리만 필요하면 ${fileLink('camp-audio/sfx', 'shoulder-taps.wav', 'WAV')}를 선택하세요. 꾸벅꾸벅 장면의 동기화 파일에도 같은 소리가 들어 있습니다.</p>`;
+  : `<p class="tip">어깨를 두드리는 소리만 필요하면 ${fileLink('camp-audio/sfx', 'shoulder-taps.wav', 'WAV')}를 선택하세요. 꾸벅꾸벅 장면의 효과음 파일에도 같은 소리가 들어 있습니다.</p>`;
 const footer = web
   ? '<footer><a href="../">몽몽이와 해몽이 · 3D 뷰어로 돌아가기</a></footer>'
   : '<footer>파일을 이동할 때는 편집 노트와 spirit-video, camp-audio 폴더를 함께 옮겨 주세요.</footer>';
@@ -140,10 +150,11 @@ const page = `<!doctype html>
 ${intro}</header>
 <nav>${nav}<a href="#scores">음악</a></nav>
 <main><div class="tip"><p><b>합성</b> 남색은 미리보기 배경입니다. 자막 후보는 캐릭터의 대사 예시이며 영상에 들어 있지 않습니다.</p>
-${timing}</div>
+${timing}<p><b>소리 듣기</b> 원하는 카드에서 누르면 음악과 효과음이 처음부터 5초간 재생되고 다시 무음으로 돌아갑니다.</p></div>
 ${sections.join('\n')}
 <section id="scores"><h2>일차별 음악 <span>${web ? '장면별 음악 사용 팁' : '미리 듣기와 편집용 WAV'}</span></h2>
 <div class="scores">${scores.map(trackRow).join('\n')}</div>
+${audioSources}
 ${extras}</section>
 </main>${footer}<script>${playback}</script></body></html>`;
 if (web) {
