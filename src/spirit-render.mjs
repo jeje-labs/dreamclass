@@ -1,3 +1,4 @@
+import { spiritDays, clipSeconds as seconds } from './spirit-scenes.mjs';
 import { chromium } from 'playwright-core';
 import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -5,6 +6,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const threePath = 'node_modules/three/';
 const moduleNames = [
   'spirit-scenes',
+  'spirit-light',
+  'spirit-float',
+  'spirit-props',
+  'browser-canvas',
   'cast',
   'studio',
   'rig',
@@ -25,27 +30,14 @@ const addonFiles = [
   'utils/BufferGeometryUtils.js',
 ];
 const fps = 30;
-const seconds = 5;
 const frames = fps * seconds;
-const allScenes = [
-  'day1-registration',
-  'day1-welcome',
-  'day1-team',
-  'day1-meal',
-  'day2-sleep',
-  'day2-whisper',
-  'day2-pharmacy',
-  'day2-study',
-  'day3-stutter',
-  'day3-dreaming',
-  'day4-change',
-  'day4-spirit',
-];
+const allScenes = spiritDays.flatMap((day) => day.scenes.map(([id]) => id));
 const selected = process.argv.slice(2).length ? process.argv.slice(2) : allScenes;
 const sourceDir = '.cache/spirit-video';
 const outputDir = 'spirit-video';
 
-const asModule = (source) => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+const asModule = (source) =>
+  'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
 async function readSource(path) {
   return readFile(path, 'utf8');
 }
@@ -75,7 +67,10 @@ const browser = await chromium.launch({
   args: ['--enable-webgl', '--enable-unsafe-swiftshader'],
 });
 try {
-  const page = await browser.newPage({ viewport: { width: 720, height: 720 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({
+    viewport: { width: 720, height: 720 },
+    deviceScaleFactor: 1,
+  });
   await page.setContent(
     '<script type="importmap">' +
       JSON.stringify({ imports: await imports() }) +
@@ -84,11 +79,12 @@ try {
   await page.evaluate(async () => {
     const { createSpiritScene } = await import('dreamclass/spirit-scenes');
     const canvas = document.getElementById('canvas');
-    const view = await createSpiritScene(canvas, 'day1-registration');
-    view.renderer.setSize(720, 720, false);
+    const view = await createSpiritScene(canvas);
+    view.resize(720, 720);
     window.spirit = view;
   });
   for (const scene of selected) {
+    if (!allScenes.includes(scene)) throw new Error('Unknown scene ' + scene);
     const folder = sourceDir + '/' + scene;
     await mkdir(folder, { recursive: true });
     await page.evaluate((scene) => window.spirit.setScene(scene), scene);

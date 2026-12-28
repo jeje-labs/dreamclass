@@ -460,7 +460,7 @@ video {
   border: 1px solid #dce5e2;
   border-radius: 26px;
   overflow: hidden;
-  background: #172641;
+  background: #192741;
 }
 .spirit-studio {
   display: grid;
@@ -472,7 +472,11 @@ video {
   position: relative;
   min-height: 0;
 }
+#spirit-days button:first-child {
+  grid-column: 1 / -1;
+}
 #spirit-canvas {
+  cursor: default;
   position: absolute;
   inset: 0;
   width: 100%;

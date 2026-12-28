@@ -44,9 +44,13 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 영상도 함께 보려면 `npm run viewer -- ./media`처럼 영상 폴더 경로를 지정하세요. 해당 폴더의 `motion.mp4`, `idle.mp4`, `wave.mp4`, `walk.mp4`, `comparison.mp4` 중 존재하는 파일만 오프라인 HTML에 포함됩니다. 공개 페이지에서는 3D 동작과 사진만 제공합니다.
 
-### 영상에 삽입할 누끼 영혼 영상 만들기
+### 합성용 영혼 영상 만들기
 
-영혼 장면은 `npm run spirits`로 렌더링합니다. 1일차부터 4일차까지의 12개 장면이 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 별도 배경 없이 촬영한 영상 위에 바로 합성할 수 있습니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
+[기본 영혼과 일차별 장면을 미리 보세요.](https://jeje-labs.github.io/dreamclass/#spirits) 기본 영혼은 눈을 감고 두 팔을 펼친 채 천천히 떠다닙니다. 몽몽이와 해몽이의 기본형과 반짝이 버전을 따로 제공합니다.
+
+![몽몽이와 해몽이의 기본 영혼과 반짝이 버전](docs/examples/spirit-motion.png)
+
+영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 4개와 1~4일차 장면 12개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 각 영상은 720×720, 30fps, 5초입니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
 
 ```sh
 npm run spirits
@@ -55,6 +59,7 @@ npm run spirits
 특정 장면만 만들 때는 장면 ID를 뒤에 붙입니다.
 
 ```sh
+node src/spirit-render.mjs mongmong-spirit mongmong-sparkles haemong-spirit haemong-sparkles
 node src/spirit-render.mjs day2-whisper day3-dreaming day4-spirit
 ```
 

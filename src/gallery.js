@@ -17,6 +17,7 @@
     ['hands.png', '네 손가락 인사'],
     ['neck.png', '해몽이 목 수정 전후'],
     ['spirits.png', '두 캐릭터의 영혼'],
+    ['spirit-motion.png', '영혼 · 기본과 반짝이'],
     ['spirit-days.png', '일차별 영혼 장면'],
   ];
   const poses = {
@@ -48,7 +49,7 @@
   function collectPhotos() {
     for (const [file, title] of examples) {
       const tags = file === 'neck.png' ? ['해몽이'] : ['함께'];
-      if (file === 'spirits.png') tags.push('영혼');
+      if (file.startsWith('spirit')) tags.push('영혼');
       addPhoto(file, title, tags);
     }
     for (const [role, name] of [

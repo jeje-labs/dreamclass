@@ -19,6 +19,9 @@ const modules = [
   'outfit',
   'browser-canvas',
   'spirit-scenes',
+  'spirit-light',
+  'spirit-float',
+  'spirit-props',
   'spirit-controls',
 ];
 const addons = [

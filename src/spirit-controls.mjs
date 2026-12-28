@@ -6,7 +6,7 @@ const sceneNav = document.getElementById('spirit-scenes');
 const title = document.getElementById('spirit-title');
 const description = document.getElementById('spirit-description');
 const badge = document.getElementById('spirit-badge');
-const state = { day: 'day1', scene: 'day1-registration' };
+const state = { day: 'solo', scene: 'mongmong-sparkles', start: 0 };
 let spiritView;
 
 function renderScenes(dayId) {
@@ -31,6 +31,7 @@ function selectScene(id) {
   const info = getSpiritScene(id);
   if (!info) return;
   state.scene = id;
+  state.start = performance.now();
   spiritView?.setScene(id);
   title.textContent = info.title;
   description.textContent = info.description;
@@ -47,19 +48,55 @@ for (const day of spiritDays) {
   button.setAttribute('aria-pressed', String(day.id === state.day));
   button.onclick = () => {
     renderScenes(day.id);
-    const next = spiritDays.find((item) => item.id === day.id).scenes[0][0];
-    selectScene(next);
+    selectScene(day.scenes[0][0]);
   };
   dayNav.append(button);
 }
 renderScenes(state.day);
 selectScene(state.scene);
-createSpiritScene(canvas, state.scene)
-  .then((view) => {
-    spiritView = view;
-    selectScene(state.scene);
-  })
-  .catch((error) => {
-    document.getElementById('spirit-status').textContent = '영혼 장면을 불러오지 못했습니다.';
-    console.error(error);
-  });
+
+const page = document.getElementById('spirits');
+const status = document.getElementById('spirit-status');
+let loading = false;
+let frame;
+
+function resize() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!width || !height || !spiritView) return;
+  const ratio = Math.min(window.devicePixelRatio, 1440 / Math.max(width, height));
+  spiritView.resize(Math.round(width * ratio), Math.round(height * ratio));
+}
+
+function tick(now) {
+  if (page.hidden || document.hidden) return;
+  spiritView.renderAt(Math.max(0, now - state.start) / 1000);
+  frame = requestAnimationFrame(tick);
+}
+
+async function showPreview() {
+  cancelAnimationFrame(frame);
+  if (page.hidden || document.hidden || loading) return;
+  if (!spiritView) {
+    loading = true;
+    try {
+      spiritView = await createSpiritScene(canvas, state.scene);
+      new ResizeObserver(resize).observe(canvas.parentElement);
+      status.hidden = true;
+    } catch (error) {
+      status.textContent = '영혼 장면을 불러오지 못했습니다.';
+      console.error(error);
+      return;
+    } finally {
+      loading = false;
+    }
+  }
+  resize();
+  selectScene(state.scene);
+  frame = requestAnimationFrame(tick);
+}
+
+new MutationObserver(showPreview).observe(page, { attributeFilter: ['hidden'] });
+document.addEventListener('visibilitychange', showPreview);
+if (location.hash === '#spirits') document.querySelector('[data-view="spirits"]').click();
+else showPreview();
