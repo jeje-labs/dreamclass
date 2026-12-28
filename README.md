@@ -94,7 +94,7 @@ node src/spirit-render.mjs flight-mongmong flight-haemong flight-together
 
 공개용 노트는 `node src/editing-guide.mjs --public`으로 생성합니다. 카드가 화면에 보이면 5초씩 무음으로 반복됩니다. **소리 듣기**를 누르면 선택한 장면만 처음부터 한 번 소리가 나고 다시 무음으로 돌아갑니다. **음원 출처**에서 사용한 곡과 구간, 효과음 출처를 확인할 수 있습니다. 카드의 일시정지 버튼을 누르면 다시 재생할 때까지 정지합니다. **3D로 크게 보기**를 선택하면 해당 장면으로 바로 이동합니다.
 
-미리보기는 `python3 src/notes_previews.py`로 생성합니다. 편집용 MOV에서 만든 512×436, 30fps 무음 MP4가 `camp-audio/notes/`에 저장됩니다. 아래의 음원 제작 단계를 마치면 배경음악과 효과음이 들어간 MP4가 `camp-audio/listen/`에 생성됩니다. 공개 페이지는 이 파일을 복사한 JejeLabs 웹 저장소의 `public/dreamclass/notes/clips/`에 있는 미리보기만 재생합니다. 편집용 원본과 개별 음원, 개인 메모는 로컬에 보관합니다.
+미리보기는 `python3 src/notes_previews.py`로 생성합니다. 편집용 MOV에서 만든 512×436, 30fps 무음 MP4가 `camp-audio/notes/`에 저장됩니다. 아래의 음원 제작 단계를 마치면 배경음악과 효과음이 들어간 MP4가 `camp-audio/listen/`에 생성됩니다. 공개 페이지는 이 파일을 복사한 JejeLabs 웹 저장소의 `public/dreamclass/notes/listen/`에 있는 미리보기만 재생합니다. 편집용 원본과 개별 음원, 개인 메모는 로컬에 보관합니다.
 
 영혼 장면을 모두 렌더링한 뒤 `node src/editing-guide.mjs`를 실행하면 대표 이미지와 코멘트가 담긴 `편집노트.html`과 편집자가 메모를 남길 수 있는 `장면목록.csv`가 생성됩니다. 노트는 프로젝트 폴더에 두고 열어 주세요. 영상과 음원은 같은 폴더 아래의 `spirit-video/`, `camp-audio/`를 참조합니다.
 

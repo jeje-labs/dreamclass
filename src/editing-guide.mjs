@@ -6,7 +6,7 @@ import { sceneNote, scores } from './scene-notes.mjs';
 
 const web = process.argv.includes('--public');
 const viewer = web ? '../' : '3D.html';
-const videoFolder = web ? 'https://jejelabs.com/dreamclass/notes/clips' : 'camp-audio/listen';
+const videoFolder = web ? 'https://jejelabs.com/dreamclass/notes/listen' : 'camp-audio/listen';
 const csvHeader = [
   '번호',
   '구분',
