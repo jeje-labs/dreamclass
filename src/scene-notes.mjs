@@ -27,9 +27,25 @@ const notes = {
     effect: 'starlight',
     frame: 30,
   },
+  'flight-mongmong': {
+    line: '어디까지 날아갈 수 있을까?',
+    edit: '잠든 멘티의 베개 옆에서 시작해 오른쪽 위에 여백을 남겨 주세요. 몽몽이가 가까이 다가왔다가 3초부터 멀어집니다.',
+    frame: 54,
+  },
+  'flight-haemong': {
+    line: '기다려, 나도 갈게!',
+    edit: '멘토의 오른쪽 어깨 근처에서 시작해 왼쪽 위로 날아갑니다. 안경이 잘 보이는 2초쯤에 멘토의 표정을 함께 보여 주세요.',
+    frame: 60,
+  },
+  'flight-together': {
+    line: '우리, 다음 꿈에서 또 만나자!',
+    edit: '마지막 인사 뒤 두 사람 사이로 하늘이 보이는 컷에 올려 주세요. 2.6초에 두 영혼이 서로를 향해 기울고, 마지막에는 별빛만 남습니다.',
+    frame: 78,
+  },
   'day1-luggage': {
     line: '뒤는 내가 잡을게. 하나, 둘!',
     cleanMovie: 'day1-luggage-clean.mov',
+    cleanLabel: '계단 없는 MOV',
     edit: '입소할 때 짐을 들고 계단을 오르는 컷에 맞춰 주세요. 화면 왼쪽 아래에서 오른쪽 위로 두 캐릭터를 함께 옮기면 발걸음이 자연스럽게 이어집니다.',
     sound: '한 걸음마다 발소리와 바퀴가 닿는 소리가 납니다. 현장 소리가 잘 들리면 효과음을 작게 줄여 주세요.',
     sync: true,
@@ -185,6 +201,17 @@ export const scores = [
 
 export function sceneNote(id) {
   const note = notes[id];
+  if (id.startsWith('flight-')) {
+    return {
+      ...note,
+      movie: id + '.mov',
+      cleanMovie: id + '-clean.mov',
+      cleanLabel: '별빛 없는 MOV',
+      sound: '두 번의 부드러운 바람 소리가 떠오를 때와 멀어질 때에 맞춰 들립니다.',
+      sync: true,
+      effect: 'sync/' + id + '.wav',
+    };
+  }
   const effect = note.sync ? 'sync/' + id + '.wav' : note.effect && 'sfx/' + note.effect + '.wav';
   return { ...note, effect, movie: id + '.mov' };
 }

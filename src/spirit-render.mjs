@@ -1,4 +1,5 @@
 import { spiritDays, clipSeconds as seconds } from './spirit-scenes.mjs';
+import { flights } from './spirit-flight.mjs';
 import { arrivalScene } from './spirit-arrival.mjs';
 import { chromium } from 'playwright-core';
 import { spawnSync } from 'node:child_process';
@@ -16,6 +17,7 @@ const moduleNames = [
   'meal-table',
   'spirit-light',
   'spirit-float',
+  'spirit-flight',
   'spirit-props',
   'browser-canvas',
   'cast',
@@ -41,11 +43,12 @@ const fps = 30;
 const frames = fps * seconds;
 const allScenes = spiritDays.flatMap((day) => day.scenes.map(([id]) => id));
 const selected = process.argv.slice(2).length ? process.argv.slice(2) : allScenes;
-const highResolution = [arrivalScene, 'day1-team', 'day1-lunch', 'day1-dinner'];
+const layeredScenes = [arrivalScene, ...flights.map(([id]) => id)];
+const highResolution = [...layeredScenes, 'day1-team', 'day1-lunch', 'day1-dinner'];
 const clips = selected.flatMap((scene) => {
-  const primary = { scene, name: scene, showSteps: true };
-  if (scene !== arrivalScene) return [primary];
-  return [primary, { scene, name: scene + '-clean', showSteps: false }];
+  const primary = { scene, name: scene, clean: false };
+  if (!layeredScenes.includes(scene)) return [primary];
+  return [primary, { scene, name: scene + '-clean', clean: true }];
 });
 const sourceDir = '.cache/spirit-video';
 const outputDir = 'spirit-video';
@@ -97,7 +100,7 @@ try {
     view.resize(720, 720);
     window.spirit = view;
   });
-  for (const { scene, name, showSteps } of clips) {
+  for (const { scene, name, clean } of clips) {
     if (!allScenes.includes(scene)) throw new Error('Unknown scene ' + scene);
     const folder = sourceDir + '/' + name;
     await mkdir(folder, { recursive: true });
@@ -113,11 +116,11 @@ try {
     );
     for (let index = 0; index < frames; index++) {
       const image = await page.evaluate(
-        ({ time, showSteps }) => {
-          window.spirit.renderAt(time, { showSteps });
+        ({ time, clean }) => {
+          window.spirit.renderAt(time, { clean });
           return document.getElementById('canvas').toDataURL('image/png').split(',')[1];
         },
-        { time: index / fps, showSteps },
+        { time: index / fps, clean },
       );
       await writeFile(folder + '/' + String(index).padStart(4, '0') + '.png', image, 'base64');
     }

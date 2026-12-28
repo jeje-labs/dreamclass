@@ -93,6 +93,16 @@ def major_fair():
     save(room(shoulder, 0.1), "sync/day2-pharmacy-mongmong", 0.087)
 
 
+def flight():
+    for role, direction in [('mongmong', 1), ('haemong', -1), ('together', 0)]:
+        track = silence(5)
+        place(track, air(2.18, 140, 830), 0.06, 0.048, -0.48 * direction)
+        place(track, air(1.71, 360, 1920), 0.63, 0.018, -0.23 * direction)
+        place(track, air(1.69, 190, 1260), 2.65, 0.042, 0.36 * direction)
+        place(track, air(1.42, 670, 2570), 3.16, 0.012, 0.64 * direction)
+        save(room(track, 0.12), 'sync/flight-' + role, 0.053, 0.25)
+
+
 def luggage():
     track = silence(5)
     for step in range(6):
@@ -149,3 +159,4 @@ if __name__ == "__main__":
     circle_dance()
     meals()
     luggage()
+    flight()

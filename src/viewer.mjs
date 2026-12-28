@@ -28,6 +28,7 @@ const modules = [
   'meal-table',
   'spirit-light',
   'spirit-float',
+  'spirit-flight',
   'spirit-props',
   'spirit-controls',
   'scene-notes',

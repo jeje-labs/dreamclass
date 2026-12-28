@@ -83,7 +83,7 @@ async function card(day, [id, title, description]) {
   const audio = note.effect
     ? fileLink('camp-audio', note.effect, note.sync ? '동기화 WAV' : '공통 WAV')
     : '';
-  const clean = note.cleanMovie ? fileLink('spirit-video', note.cleanMovie, '계단 없는 MOV') : '';
+  const clean = note.cleanMovie ? fileLink('spirit-video', note.cleanMovie, note.cleanLabel) : '';
   const media = web ? '' : fileLink('spirit-video', note.movie, 'MOV') + clean + audio;
   const openScene = `<a class="play" href="${viewer}#spirits/${id}">3D로 크게 보기 →</a>`;
   return `<article class="scene" id="${id}">

@@ -18,6 +18,7 @@ import {
   dressing,
   fairLight,
 } from './spirit-fair.mjs';
+import { flights } from './spirit-flight.mjs';
 import { createFloaters } from './spirit-float.mjs';
 import { dust, illuminate } from './spirit-light.mjs';
 import { createCanvas } from './browser-canvas.mjs';
@@ -36,6 +37,7 @@ export const spiritDays = [
         '해몽이 · 영혼과 반짝이',
         '해몽이가 금빛 별 사이에서 가볍게 떠다닙니다.',
       ],
+      ...flights,
     ],
   },
   {
@@ -264,7 +266,7 @@ function frameCamera(camera, canvas, role) {
     camera.updateProjectionMatrix();
     return;
   }
-  const size = role === 'both' ? 7.6 : 5.44;
+  const size = role === 'flight' ? 7.95 : role === 'both' ? 7.6 : 5.44;
   const height = role === 'group' ? Math.max(6.3, 11.8 / aspect) : size / Math.min(1, aspect);
   camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 50));
   if (role === fairMentor) camera.position.set(0, 7.45, 24.47);
@@ -334,7 +336,7 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
   const pen = canvas.getContext('2d');
   const pair = cast(['mongmong', 'haemong']);
   const stage = new THREE.Group();
-  const float = createFloaters(stage);
+  const { float, flight } = createFloaters(stage);
   const playGroup = groupPlayers(stage);
   const arrival = arrivalPlayers(stage, groupMember);
   const circle = teamCircle(stage, groupMember);
@@ -374,12 +376,12 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
     frameCamera(view.camera, canvas, role);
   }
 
-  function renderAt(seconds, { showSteps = true } = {}) {
+  function renderAt(seconds, { clean = false } = {}) {
     const time = seconds % clipSeconds;
     const phase = (2 * Math.PI * time) / clipSeconds;
     float(role, phase);
     playGroup(sceneId, time);
-    arrival(sceneId === arrivalScene, phase, showSteps);
+    arrival(sceneId === arrivalScene, phase, !clean);
     circle(sceneId === teamScene, phase);
     meals(sceneId, time);
     if (pair.visible) {
@@ -387,7 +389,13 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
       bubble(sceneId === 'day2-sleep' ? time : -1);
       if (sceneId === fairMentor) dressMentor(dressing(time));
     }
+    const finishFlight = role === 'flight' && flight(sceneId, time);
     view.draw();
+    if (finishFlight) {
+      const subject = sceneId.split('-')[1];
+      illuminate(pen, image, mask, subject === 'together' ? 'both' : subject);
+      return finishFlight(pen, view.camera, clean);
+    }
     if (sceneId === fairMentor || sceneId === fairMentee) {
       const seated = sceneId === fairMentor;
       illuminate(pen, image, mask, seated ? 'haemong' : 'mongmong');

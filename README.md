@@ -50,7 +50,7 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 ![몽몽이와 해몽이의 기본 영혼과 반짝이 버전](docs/examples/spirit-motion.png)
 
-영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 4개, 1~4일차 장면 16개, 단체 장면 3개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 입소와 드림팀, 점심·저녁은 1080×1080, 단체 탭 영상은 960×540, 나머지 영상은 720×720입니다. 모두 30fps로 5초 동안 재생됩니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
+영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 7개, 1~4일차 장면 16개, 단체 장면 3개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 영혼 비행과 입소, 드림팀, 점심·저녁은 1080×1080, 단체 탭 영상은 960×540, 나머지 영상은 720×720입니다. 모두 30fps로 5초 동안 재생됩니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
 
 ```sh
 npm run spirits
@@ -61,6 +61,14 @@ npm run spirits
 ```sh
 node src/spirit-render.mjs mongmong-spirit mongmong-sparkles haemong-spirit haemong-sparkles
 node src/spirit-render.mjs day2-whisper day3-dreaming day4-spirit
+```
+
+[영혼이 날아가는 장면](https://jejelabs.com/dreamclass/notes/#flight-mongmong)은 눈을 감고 팔을 펼친 채 가까이 다가왔다가 하늘로 멀어집니다. 몽몽이(`flight-mongmong`)는 오른쪽 위로, 해몽이(`flight-haemong`)는 왼쪽 위로 날아갑니다. 둘이 함께 날아가는 장면(`flight-together`)에서는 서로를 향해 살짝 기울었다가 나란히 떠납니다.
+
+각 장면의 기본 MOV에는 손끝과 발밑에서 이어지는 별빛이 있습니다. `-clean.mov`에는 영혼의 은은한 빛만 남겨 두었습니다. 두 버전 모두 `camp-audio/sync/`에서 장면 ID와 같은 이름의 WAV를 첫 프레임에 맞춰 주세요.
+
+```sh
+node src/spirit-render.mjs flight-mongmong flight-haemong flight-together
 ```
 
 [캠프 입소](https://jejelabs.com/dreamclass/notes/#day1-luggage)에서는 몽몽이가 손잡이를 당기고 해몽이가 뒤에서 캐리어를 받쳐 줍니다. `node src/spirit-render.mjs day1-luggage`로 두 가지 투명 영상을 함께 생성합니다.
