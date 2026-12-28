@@ -1,6 +1,25 @@
 # Dreamclass · 몽몽이와 해몽이
 
-Three.js로 몽몽이와 해몽이의 3D 모델과 동작을 생성한다. 영상, 이미지, 모델과 뷰어 완성본은 로컬에서 출력한다.
+주황 후드를 쓴 멘티 **몽몽이**와 둥근 안경을 쓴 대학생 멘토 **해몽이**를 Three.js로 만들었다.
+
+<p align="center">
+  <a href="docs/examples/studio.png"><img src="docs/examples/studio.png" width="510" alt="노란 가방을 멘 몽몽이와 옆에서 미소 짓는 해몽이의 전신 렌더"></a>
+</p>
+
+### 동작 미리보기
+
+| 대기 · 눈 깜빡임 | 대화 · 시선과 손짓 | 인사 · 손 흔들기 |
+| :---: | :---: | :---: |
+| ![몽몽이가 잠깐 눈을 감는 모습](docs/examples/blink.jpg) | ![해몽이가 손바닥을 펼쳐 설명하고 몽몽이가 올려다보는 모습](docs/examples/talk.jpg) | ![두 캐릭터가 손을 흔드는 모습](docs/examples/wave.jpg) |
+
+<details>
+<summary>각도별 캐릭터와 영혼 모습 보기</summary>
+
+![몽몽이와 해몽이의 정면, 사선, 옆면, 뒷모습과 표정](docs/examples/angles.png)
+
+![별빛에 둘러싸여 눈을 감고 떠 있는 두 캐릭터의 영혼](docs/examples/spirits.png)
+
+</details>
 
 ## 3D 뷰어
 

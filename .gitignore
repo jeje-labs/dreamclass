@@ -30,3 +30,7 @@ __pycache__/
 *.gif
 *.webp
 *.zip
+
+# Still images for the GitHub README
+!/docs/examples/*.png
+!/docs/examples/*.jpg
