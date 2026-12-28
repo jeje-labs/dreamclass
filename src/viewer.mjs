@@ -1,12 +1,80 @@
-import { readFile, writeFile } from 'node:fs/promises';
-import { modules } from './modules.mjs';
-const template = await readFile('src/viewer.html', 'utf8');
-const model = await readFile('models/pair-live.glb', 'base64');
-const license = await readFile('node_modules/three/LICENSE', 'utf8');
-const code = await readFile('src/controls.mjs', 'utf8');
+import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const three = 'node_modules/three/';
+const modules = [
+  'controls',
+  'cast',
+  'studio',
+  'rig',
+  'motion',
+  'morphs',
+  'characters',
+  'forms',
+  'expressions',
+  'face',
+  'hands',
+  'sleeves',
+  'outfit',
+  'browser-canvas',
+];
+const addons = [
+  'controls/OrbitControls.js',
+  'objects/MarchingCubes.js',
+  'utils/BufferGeometryUtils.js',
+  'geometries/RoundedBoxGeometry.js',
+];
+
+const readText = (path) => readFile(path, 'utf8');
+const asModule = (source) => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+
+async function embeddedImports() {
+  const imports = { three: asModule(await readText(three + 'build/three.module.min.js')) };
+  for (const file of addons) {
+    imports['three/addons/' + file] = asModule(await readText(three + 'examples/jsm/' + file));
+  }
+  for (const name of modules) {
+    const source = await readText('src/' + name + '.mjs');
+    // Embedded modules have no directory for resolving relative imports.
+    imports['dreamclass/' + name] = asModule(
+      source.replaceAll(/from '\.\/([\w-]+)\.mjs'/g, "from 'dreamclass/$1'"),
+    );
+  }
+  imports['@napi-rs/canvas'] = imports['dreamclass/browser-canvas'];
+  return { imports };
+}
+
+async function embeddedMedia(videoDirectory) {
+  const files = {};
+  for (const file of await readdir('docs/examples')) {
+    if (!/\.(png|jpg)$/.test(file)) continue;
+    const path = 'docs/examples/' + file;
+    const type = file.endsWith('.png') ? 'image/png' : 'image/jpeg';
+    files[path] = 'data:' + type + ';base64,' + (await readFile(path, 'base64'));
+  }
+  if (videoDirectory) {
+    const available = await readdir(videoDirectory);
+    for (const clip of ['motion.mp4', 'idle.mp4', 'wave.mp4', 'comparison.mp4']) {
+      if (!available.includes(clip)) continue;
+      files[clip] = 'data:video/mp4;base64,' + (await readFile(join(videoDirectory, clip), 'base64'));
+    }
+  }
+  return files;
+}
+
+const template = await readText('index.html');
+const style = await readText('src/viewer.css');
+const gallery = await readText('src/gallery.js');
+const license = await readText(three + 'LICENSE');
+const map = await embeddedImports();
+const files = await embeddedMedia(process.argv[2]);
 const page = template
-  .replace('__MODULES__', JSON.stringify({ imports: modules }))
-  .replace('__CONTROLS__', () => code)
-  .replace('__MODEL__', model)
-  .replace('__LICENSE__', license);
+  .replace('<link rel="stylesheet" href="src/viewer.css">', () => '<style>' + style + '</style>')
+  .replace(
+    /<script type="importmap">[\s\S]*?<\/script>/,
+    () => '<!-- ' + license + ' -->\n<script type="importmap">' + JSON.stringify(map) + '</script>',
+  )
+  .replace('<script src="src/gallery.js"></script>', () => '<script>' + gallery + '</script>')
+  .replace('./src/controls.mjs', 'dreamclass/controls')
+  .replace('id="files">{}</script>', () => 'id="files">' + JSON.stringify(files) + '</script>');
 await writeFile('3D.html', page);

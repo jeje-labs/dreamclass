@@ -1,6 +1,7 @@
-import { OrbitControls } from 'controls';
-import { studio } from 'studio';
-import { bindActor, sample, duration } from 'motion';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { cast as createCast } from './cast.mjs';
+import { studio } from './studio.mjs';
+import { bindActor, sample, duration } from './motion.mjs';
 import { Vector3, MathUtils } from 'three';
 
 const find = (id) => document.getElementById(id);
@@ -160,7 +161,9 @@ function setupCamera({ camera, renderer, pair, shadows }) {
   orbit.maxPolarAngle = Math.PI * 0.52;
   orbit.enablePan = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  let anglePreset = 0;
   function frame(degrees = 0) {
+    anglePreset = degrees;
     const solo = pair.children.find((actor) => actor.name === state.cast);
     const y = state.cast === 'mongmong' ? 2 : 2.32;
     orbit.target.set(solo?.position.x ?? 0, y, solo?.position.z ?? 0);
@@ -172,6 +175,7 @@ function setupCamera({ camera, renderer, pair, shadows }) {
       .copy(orbit.target)
       .add(new Vector3(Math.sin(angle) * distance, 1.08, Math.cos(angle) * distance));
     orbit.update();
+    mark('angle', String(degrees));
   }
   function cast(name) {
     state.cast = name;
@@ -182,6 +186,7 @@ function setupCamera({ camera, renderer, pair, shadows }) {
     mark('cast', name);
     frame();
   }
+  orbit.addEventListener('start', () => mark('angle', 'free'));
   document
     .querySelectorAll('[data-cast]')
     .forEach((button) => (button.onclick = () => cast(button.dataset.cast)));
@@ -201,7 +206,7 @@ function setupCamera({ camera, renderer, pair, shadows }) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
-    frame();
+    frame(anglePreset);
   }).observe(stage);
 }
 
@@ -209,6 +214,11 @@ function play({ pair, draw }) {
   const actors = pair.children.map((actor) => ({ role: actor.name, apply: bindActor(actor) }));
   let last = performance.now();
   function loop(now) {
+    if (stage.closest('[hidden]') || document.hidden) {
+      last = now;
+      requestAnimationFrame(loop);
+      return;
+    }
     if (state.playing) state.time = (state.time + Math.min(0.08, (now - last) / 1000)) % duration;
     last = now;
     if (state.time >= 0.42) transition = null;
@@ -227,13 +237,16 @@ function play({ pair, draw }) {
 }
 
 async function start() {
-  const view = await studio(canvas, '__MODEL__');
+  const view = await studio(canvas, createCast(['mongmong', 'haemong']));
   buildControls();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) state.playing = false;
   setupCamera(view);
   play(view);
   find('status').hidden = true;
+  find('settings').disabled = false;
 }
 start().catch((error) => {
-  find('status').textContent = '3D 화면을 열지 못했습니다. WebGL 2를 지원하는 브라우저에서 다시 열어 주세요.';
+  find('status').textContent =
+    '3D 화면을 열지 못했습니다. WebGL 2를 지원하는 브라우저에서 다시 열어 주세요.';
   console.error(error);
 });

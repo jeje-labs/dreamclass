@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'loader';
 
 function lamp(scene, position, power, tint) {
   const light = new THREE.DirectionalLight(tint, power);
@@ -47,16 +46,22 @@ function lighting(scene) {
   scene.add(floor);
 }
 
-export async function studio(canvas, base64) {
+async function readGlb(base64) {
+  const { GLTFLoader } = await import('loader');
+  const raw = atob(base64);
+  const binary = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) binary[i] = raw.charCodeAt(i);
+  return new GLTFLoader().parseAsync(binary.buffer, '');
+}
+
+export async function studio(canvas, source) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   lighting(scene);
-  const raw = atob(base64);
-  const binary = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) binary[i] = raw.charCodeAt(i);
-  const { scene: pair, animations } = await new GLTFLoader().parseAsync(binary.buffer, '');
+  const { scene: pair, animations } =
+    typeof source === 'string' ? await readGlb(source) : { scene: source, animations: [] };
   pair.traverse((node) => {
     if (node.isMesh) {
       node.castShadow = true;
