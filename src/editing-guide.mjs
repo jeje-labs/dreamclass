@@ -73,14 +73,18 @@ async function card(day, [id, title, description]) {
     note.line,
     note.edit,
     note.sound,
-    'spirit-video/' + note.movie,
+    [note.movie, note.cleanMovie]
+      .filter(Boolean)
+      .map((file) => 'spirit-video/' + file)
+      .join(' | '),
     note.effect ? 'camp-audio/' + note.effect : '',
     '',
   ]);
   const audio = note.effect
     ? fileLink('camp-audio', note.effect, note.sync ? '동기화 WAV' : '공통 WAV')
     : '';
-  const media = web ? '' : fileLink('spirit-video', note.movie, 'MOV') + audio;
+  const clean = note.cleanMovie ? fileLink('spirit-video', note.cleanMovie, '계단 없는 MOV') : '';
+  const media = web ? '' : fileLink('spirit-video', note.movie, 'MOV') + clean + audio;
   const openScene = `<a class="play" href="${viewer}#spirits/${id}">3D로 크게 보기 →</a>`;
   return `<article class="scene" id="${id}">
     <div class="still">
@@ -115,7 +119,7 @@ const playback = await readFile('src/notes-loops.js', 'utf8');
 const intro = web
   ? `<p>기본 영혼 · 1~4일차 · 단체　/　총 ${csvRows.length - 1}개 장면 · 5초 무음 반복</p>
      <div class="tools"><a href="../#spirits">영혼 장면 보기</a><a href="../">3D 뷰어</a><a href="../#gallery">사진 모음</a></div>`
-  : `<p>투명 영상 ${csvRows.length - 1}개 · 각 5초 · 30 fps · ProRes 4444</p>
+  : `<p>투명 영상 ${csvRows.length - 1}개 장면 · 각 5초 · 30 fps · ProRes 4444</p>
 <div class="tools"><a href="camp-audio/preview.mp4">▶　60초 미리보기</a>
 <a href="camp-audio/meals-preview.mp4">점심·저녁 미리보기</a>
 <a href="3D.html#spirits">3D 장면 보기</a><a href="장면목록.csv" download>편집표 CSV 저장</a></div>`;

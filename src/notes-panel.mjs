@@ -44,7 +44,7 @@ function row(label, value) {
 
 export function showNotes(panel, id) {
   const note = sceneNote(id);
-  const files = note.effect ? [note.movie, note.effect] : [note.movie];
+  const files = [note.movie, note.cleanMovie, note.effect].filter(Boolean);
   panel.replaceChildren(
     row('자막 후보', '“' + note.line + '”'),
     row('편집 코멘트', note.edit),

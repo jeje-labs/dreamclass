@@ -50,7 +50,7 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 ![몽몽이와 해몽이의 기본 영혼과 반짝이 버전](docs/examples/spirit-motion.png)
 
-영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 4개, 1~4일차 장면 15개, 단체 장면 3개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 드림팀과 점심·저녁은 1080×1080, 단체 탭 영상은 960×540, 나머지 영상은 720×720입니다. 모두 30fps로 5초 동안 재생됩니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
+영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 4개, 1~4일차 장면 16개, 단체 장면 3개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 입소와 드림팀, 점심·저녁은 1080×1080, 단체 탭 영상은 960×540, 나머지 영상은 720×720입니다. 모두 30fps로 5초 동안 재생됩니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
 
 ```sh
 npm run spirits
@@ -62,6 +62,12 @@ npm run spirits
 node src/spirit-render.mjs mongmong-spirit mongmong-sparkles haemong-spirit haemong-sparkles
 node src/spirit-render.mjs day2-whisper day3-dreaming day4-spirit
 ```
+
+[캠프 입소](https://jejelabs.com/dreamclass/notes/#day1-luggage)에서는 몽몽이가 손잡이를 당기고 해몽이가 뒤에서 캐리어를 받쳐 줍니다. `node src/spirit-render.mjs day1-luggage`로 두 가지 투명 영상을 함께 생성합니다.
+
+- `day1-luggage.mov`에는 발밑에 빛나는 계단이 있습니다.
+- `day1-luggage-clean.mov`에는 두 캐릭터와 캐리어만 있습니다. 실제 계단에 합성할 때는 5초 동안 여섯 칸을 오르도록 영상의 위치를 오른쪽 위로 옮겨 주세요.
+- 두 버전 모두 `camp-audio/sync/day1-luggage.wav`를 첫 프레임에 맞추면 발걸음과 바퀴 소리가 동작에 맞춰 재생됩니다.
 
 드림팀 만들기(`day1-team.mov`)에서는 몽몽이 다섯과 해몽이 한 명이 손을 잡고 원을 그립니다. 1일차 음악의 여섯 박자에 맞춰 세 번씩 양쪽으로 움직입니다. 투명 영상을 이어 붙이면 같은 동작이 반복됩니다.
 

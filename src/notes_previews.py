@@ -24,4 +24,5 @@ def encode(source):
 if __name__ == "__main__":
     OUTPUT.mkdir(exist_ok=True, parents=True)
     for movie in sorted(Path("spirit-video").glob("*.mov")):
-        encode(movie)
+        if not movie.stem.endswith("-clean"):
+            encode(movie)

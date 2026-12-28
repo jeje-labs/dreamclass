@@ -4,6 +4,7 @@ import { studio } from './studio.mjs';
 import { bindActor, sample } from './motion.mjs';
 
 import { labCoat, dreamBubble } from './spirit-props.mjs';
+import { arrivalScene, arrivalPlayers } from './spirit-arrival.mjs';
 import { wakeup, whisper } from './spirit-acting.mjs';
 import { mealPlayers, isMeal } from './spirit-meals.mjs';
 import { teamCircle, teamScene } from './spirit-circle.mjs';
@@ -42,6 +43,11 @@ export const spiritDays = [
     label: '1일차',
     title: '처음 만난 캠프',
     scenes: [
+      [
+        arrivalScene,
+        '캠프 입소 · 캐리어 같이 들자!',
+        '몽몽이가 앞에서 캐리어를 끌고, 해몽이가 뒤에서 받쳐 주며 함께 계단을 오릅니다.',
+      ],
       [
         'day1-registration',
         '캠프 등록 · 긴장한 인터뷰',
@@ -233,6 +239,14 @@ function floatPose(pose, phase, amount) {
 function frameCamera(camera, canvas, role) {
   const aspect = canvas.width / canvas.height;
   camera.aspect = aspect;
+  if (role === arrivalScene) {
+    const height = Math.max(6.05, 6.85 / aspect);
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 50));
+    camera.position.set(0, 5.15, 24.85);
+    camera.lookAt(0, 2.27, 0);
+    camera.updateProjectionMatrix();
+    return;
+  }
   if (isMeal(role)) {
     const height = 7.61 / Math.min(1, aspect);
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 50));
@@ -322,6 +336,7 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
   const stage = new THREE.Group();
   const float = createFloaters(stage);
   const playGroup = groupPlayers(stage);
+  const arrival = arrivalPlayers(stage, groupMember);
   const circle = teamCircle(stage, groupMember);
   const meals = mealPlayers(stage);
   const actors = dayActors(pair);
@@ -342,7 +357,7 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
     sceneId = id;
     role = id.startsWith('day') ? 'both' : id.split('-')[0];
     const fair = id === fairMentor || id === fairMentee;
-    if (fair || id === teamScene || isMeal(id)) role = id;
+    if (fair || id === arrivalScene || id === teamScene || isMeal(id)) role = id;
     pair.visible = role === 'both' || fair;
     mentor.visible = id !== fairMentee;
     mentee.visible = id !== fairMentor;
@@ -359,11 +374,12 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
     frameCamera(view.camera, canvas, role);
   }
 
-  function renderAt(seconds) {
+  function renderAt(seconds, { showSteps = true } = {}) {
     const time = seconds % clipSeconds;
     const phase = (2 * Math.PI * time) / clipSeconds;
     float(role, phase);
     playGroup(sceneId, time);
+    arrival(sceneId === arrivalScene, phase, showSteps);
     circle(sceneId === teamScene, phase);
     meals(sceneId, time);
     if (pair.visible) {
@@ -385,6 +401,7 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
       fairLight(pen, time, seated);
       return;
     }
+    if (sceneId === arrivalScene) return illuminate(pen, image, mask, 'group');
     if (isMeal(sceneId)) return illuminate(pen, image, mask, 'both');
     illuminate(pen, image, mask, sceneId === 'group-talk' ? 'mongmong' : role);
     if (sceneId.startsWith('day2-whisper')) return;

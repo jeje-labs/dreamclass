@@ -27,6 +27,14 @@ const notes = {
     effect: 'starlight',
     frame: 30,
   },
+  'day1-luggage': {
+    line: '뒤는 내가 잡을게. 하나, 둘!',
+    cleanMovie: 'day1-luggage-clean.mov',
+    edit: '입소할 때 짐을 들고 계단을 오르는 컷에 맞춰 주세요. 화면 왼쪽 아래에서 오른쪽 위로 두 캐릭터를 함께 옮기면 발걸음이 자연스럽게 이어집니다.',
+    sound: '한 걸음마다 발소리와 바퀴가 닿는 소리가 납니다. 현장 소리가 잘 들리면 효과음을 작게 줄여 주세요.',
+    sync: true,
+    frame: 62,
+  },
   'day1-registration': {
     line: '나만 이렇게 떨리나?',
     edit: '등록 직후 멘티가 머뭇거리는 순간에 두 캐릭터를 옆에 놓아 주세요. 마지막 날 인터뷰에서도 같은 자리를 쓰면 표정 변화가 잘 보입니다.',

@@ -8,7 +8,7 @@ const up = point(0, 1, 0);
 const count = 6;
 const spacing = turn / count;
 
-function shoulder(model, side) {
+export function shoulder(model, side) {
   let joint;
   model.traverse((node) => {
     if (node.userData.control === 'Arm' + side) joint = node;
@@ -43,7 +43,7 @@ function cuppedHand(grip, role, mirrored) {
   return group(hand, 'Cuff contact', [-0.195, -0.056, 0]);
 }
 
-function reachingArm(parent, role) {
+export function reachingArm(parent, role) {
   const arm = group(parent, 'Linked sleeve');
   const mentor = role === 'haemong';
   const thickness = mentor ? 0.0046 : 0.004;

@@ -25,7 +25,7 @@ function footTarget(phase, length) {
   };
 }
 
-function solveLeg({ thigh, shin, length }, foot, offset) {
+export function solveLeg({ thigh, shin, length }, foot, offset) {
   const down = length + offset - foot.height;
   const squared = down * down + foot.forward * foot.forward;
   const cosine = (squared - thigh * thigh - shin * shin) / (2 * thigh * shin);

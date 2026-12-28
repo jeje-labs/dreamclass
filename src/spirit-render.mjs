@@ -1,4 +1,5 @@
 import { spiritDays, clipSeconds as seconds } from './spirit-scenes.mjs';
+import { arrivalScene } from './spirit-arrival.mjs';
 import { chromium } from 'playwright-core';
 import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -8,6 +9,7 @@ const moduleNames = [
   'spirit-scenes',
   'spirit-acting',
   'spirit-circle',
+  'spirit-arrival',
   'spirit-group',
   'spirit-fair',
   'spirit-meals',
@@ -39,6 +41,12 @@ const fps = 30;
 const frames = fps * seconds;
 const allScenes = spiritDays.flatMap((day) => day.scenes.map(([id]) => id));
 const selected = process.argv.slice(2).length ? process.argv.slice(2) : allScenes;
+const highResolution = [arrivalScene, 'day1-team', 'day1-lunch', 'day1-dinner'];
+const clips = selected.flatMap((scene) => {
+  const primary = { scene, name: scene, showSteps: true };
+  if (scene !== arrivalScene) return [primary];
+  return [primary, { scene, name: scene + '-clean', showSteps: false }];
+});
 const sourceDir = '.cache/spirit-video';
 const outputDir = 'spirit-video';
 
@@ -89,25 +97,31 @@ try {
     view.resize(720, 720);
     window.spirit = view;
   });
-  for (const scene of selected) {
+  for (const { scene, name, showSteps } of clips) {
     if (!allScenes.includes(scene)) throw new Error('Unknown scene ' + scene);
-    const folder = sourceDir + '/' + scene;
+    const folder = sourceDir + '/' + name;
     await mkdir(folder, { recursive: true });
-    await page.evaluate((scene) => {
-      if (scene.startsWith('group-')) window.spirit.resize(960, 540);
-      else if (['day1-team', 'day1-lunch', 'day1-dinner'].includes(scene))
-        window.spirit.resize(1080, 1080);
-      else window.spirit.resize(720, 720);
-      window.spirit.setScene(scene);
-    }, scene);
+    const large = highResolution.includes(scene);
+    await page.evaluate(
+      ({ scene, large }) => {
+        if (scene.startsWith('group-')) window.spirit.resize(960, 540);
+        else if (large) window.spirit.resize(1080, 1080);
+        else window.spirit.resize(720, 720);
+        window.spirit.setScene(scene);
+      },
+      { scene, large },
+    );
     for (let index = 0; index < frames; index++) {
-      const image = await page.evaluate((time) => {
-        window.spirit.renderAt(time);
-        return document.getElementById('canvas').toDataURL('image/png').split(',')[1];
-      }, index / fps);
+      const image = await page.evaluate(
+        ({ time, showSteps }) => {
+          window.spirit.renderAt(time, { showSteps });
+          return document.getElementById('canvas').toDataURL('image/png').split(',')[1];
+        },
+        { time: index / fps, showSteps },
+      );
       await writeFile(folder + '/' + String(index).padStart(4, '0') + '.png', image, 'base64');
     }
-    const video = outputDir + '/' + scene + '.mov';
+    const video = outputDir + '/' + name + '.mov';
     const result = spawnSync(
       'ffmpeg',
       [
@@ -126,15 +140,13 @@ try {
         '4',
         '-pix_fmt',
         'yuva444p10le',
-        ...(scene.startsWith('group-') || ['day1-team', 'day1-lunch', 'day1-dinner'].includes(scene)
-          ? ['-alpha_bits', '8', '-qscale:v', '9']
-          : []),
+        ...(scene.startsWith('group-') || large ? ['-alpha_bits', '8', '-qscale:v', '9'] : []),
         video,
       ],
       { stdio: 'inherit' },
     );
     if (result.status !== 0) throw new Error('Alpha ProRes encoding failed for ' + scene);
-    console.log(scene, video);
+    console.log(name, video);
   }
 } finally {
   await browser.close();

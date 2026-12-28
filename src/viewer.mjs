@@ -21,6 +21,7 @@ const modules = [
   'spirit-scenes',
   'spirit-acting',
   'spirit-circle',
+  'spirit-arrival',
   'spirit-group',
   'spirit-fair',
   'spirit-meals',

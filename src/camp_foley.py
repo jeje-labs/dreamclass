@@ -93,6 +93,19 @@ def major_fair():
     save(room(shoulder, 0.1), "sync/day2-pharmacy-mongmong", 0.087)
 
 
+def luggage():
+    track = silence(5)
+    for step in range(6):
+        start = step * 60 / 72
+        place(track, cloth_tap(157 + 11 * (step % 2)), start, 0.11, 0.32)
+        place(track, cloth_tap(114 + 8 * (step % 2)), start + 0.108, 0.09, -0.32)
+        place(track, air(0.32, 170, 1130), start + 0.15, 0.019)
+        for offset in [0.055, 0.099]:
+            place(track, cloth_tap(223), start + offset, 0.049)
+            place(track, air(0.04, 540, 2380), start + offset, 0.013)
+    save(room(track, 0.047), 'sync/day1-luggage', 0.071)
+
+
 def circle_dance():
     track = silence(5)
     for step in range(6):
@@ -135,3 +148,4 @@ if __name__ == "__main__":
     major_fair()
     circle_dance()
     meals()
+    luggage()
