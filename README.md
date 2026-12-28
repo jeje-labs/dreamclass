@@ -21,6 +21,8 @@
 
 ![별빛에 둘러싸여 눈을 감고 떠 있는 두 캐릭터의 영혼](docs/examples/spirits.png)
 
+![1일차부터 4일차까지의 영혼 장면 예시](docs/examples/spirit-days.png)
+
 </details>
 
 ## 3D 뷰어
@@ -42,6 +44,20 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 영상도 함께 보려면 `npm run viewer -- ./media`처럼 영상 폴더 경로를 지정하세요. 해당 폴더의 `motion.mp4`, `idle.mp4`, `wave.mp4`, `walk.mp4`, `comparison.mp4` 중 존재하는 파일만 오프라인 HTML에 포함됩니다. 공개 페이지에서는 3D 동작과 사진만 제공합니다.
 
+### 영상에 삽입할 누끼 영혼 영상 만들기
+
+영혼 장면은 `npm run spirits`로 렌더링합니다. 1일차부터 4일차까지의 12개 장면이 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 별도 배경 없이 촬영한 영상 위에 바로 합성할 수 있습니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
+
+```sh
+npm run spirits
+```
+
+특정 장면만 만들 때는 장면 ID를 뒤에 붙입니다.
+
+```sh
+node src/spirit-render.mjs day2-whisper day3-dreaming day4-spirit
+```
+
 ## 출력 명령
 
 | 명령 | 결과 | 필요한 환경 |
@@ -62,3 +78,5 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 - `src/gait.mjs`에서 캐릭터의 다리 길이와 발이 닿는 위치에 맞춰 무릎과 발목의 각도를 계산합니다.
 - `src/motion.mjs`에서 시선, 고개, 손짓의 순서와 속도를 조절합니다.
 - `src/controls.mjs`에서 뷰어 조작과 동작 전환을 관리합니다.
+- `src/spirit-scenes.mjs`에서 캠프 일차별 영혼 장면과 투명 캐릭터 연출을 관리합니다.
+- `src/spirit-render.mjs`에서 촬영 영상에 합성할 투명 알파 영상을 출력합니다.

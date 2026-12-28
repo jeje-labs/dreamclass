@@ -17,6 +17,7 @@
     ['hands.png', '네 손가락 인사'],
     ['neck.png', '해몽이 목 수정 전후'],
     ['spirits.png', '두 캐릭터의 영혼'],
+    ['spirit-days.png', '일차별 영혼 장면'],
   ];
   const poses = {
     front: '정면',

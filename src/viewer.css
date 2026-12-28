@@ -448,3 +448,110 @@ video {
     max-height: 65dvh;
   }
 }
+
+#spirit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 20px;
+  min-height: calc(100dvh - 145px);
+}
+.spirit-studio,
+.spirit-panel {
+  border: 1px solid #dce5e2;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #172641;
+}
+.spirit-studio {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 600px;
+  box-shadow: 0 20px 60px #15213d22;
+}
+#spirit-stage {
+  position: relative;
+  min-height: 0;
+}
+#spirit-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#spirit-status {
+  position: absolute;
+  inset: 47% 10% auto;
+  color: #fff7d8;
+  text-align: center;
+}
+.spirit-caption {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  padding: 19px 22px 22px;
+  background: #fbfaf6;
+}
+.spirit-caption h2 {
+  margin-bottom: 3px;
+}
+.spirit-caption p {
+  max-width: 680px;
+}
+#spirit-badge {
+  flex: none;
+  padding: 4px 10px;
+  color: #fff;
+  background: #12575b;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.spirit-panel {
+  padding: 23px;
+  background: #fff;
+  color: var(--ink);
+}
+.spirit-panel h2:not(:first-child) {
+  margin-top: 26px;
+}
+#spirit-days,
+#spirit-scenes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+#spirit-days button,
+#spirit-scenes button {
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  text-align: left;
+  line-height: 1.35;
+}
+#spirit-days button[aria-pressed='true'],
+#spirit-scenes button[aria-pressed='true'] {
+  border-color: var(--teal);
+  color: #fff;
+  background: var(--teal);
+}
+.spirit-note {
+  padding: 15px;
+  margin-top: 26px;
+  border-radius: 14px;
+  background: #edf6f3;
+  color: #3d6161;
+  font-size: 13px;
+}
+@media (max-width: 850px) {
+  #spirit-layout {
+    display: block;
+    min-height: 0;
+  }
+  .spirit-studio {
+    min-height: 65svh;
+    margin-bottom: 14px;
+  }
+  .spirit-panel {
+    padding: 17px;
+  }
+}

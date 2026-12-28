@@ -1,5 +1,13 @@
 import * as THREE from 'three';
-import { createCanvas } from '@napi-rs/canvas';
+const createCanvas =
+  typeof document === 'undefined'
+    ? (await import('@napi-rs/canvas')).createCanvas
+    : (width, height) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        return canvas;
+      };
 import {
   box,
   deform,

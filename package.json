@@ -8,7 +8,8 @@
     "sheets": "node src/sheets.mjs",
     "viewer": "node src/viewer.mjs",
     "animate": "node src/animate.mjs",
-    "preview": "node src/render.mjs"
+    "preview": "node src/render.mjs",
+    "spirits": "node src/spirit-render.mjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "0.1.80",

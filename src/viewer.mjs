@@ -18,6 +18,8 @@ const modules = [
   'sleeves',
   'outfit',
   'browser-canvas',
+  'spirit-scenes',
+  'spirit-controls',
 ];
 const addons = [
   'controls/OrbitControls.js',
@@ -38,7 +40,7 @@ async function embeddedImports() {
     const source = await readText('src/' + name + '.mjs');
     // Embedded modules have no directory for resolving relative imports.
     imports['dreamclass/' + name] = asModule(
-      source.replaceAll(/from '\.\/([\w-]+)\.mjs'/g, "from 'dreamclass/$1'"),
+      source.replaceAll(/from '\.\/([\w-]+)\.mjs'/g, "from 'dreamclass/$1'").replaceAll("from '@napi-rs/canvas'", "from 'dreamclass/browser-canvas'"),
     );
   }
   imports['@napi-rs/canvas'] = imports['dreamclass/browser-canvas'];
@@ -70,12 +72,16 @@ const license = await readText(three + 'LICENSE');
 const map = await embeddedImports();
 const files = await embeddedMedia(process.argv[2]);
 const page = template
-  .replace('<link rel="stylesheet" href="src/viewer.css">', () => '<style>' + style + '</style>')
+  .replace(/<link rel="stylesheet" href="src\/viewer\.css"\s*\/>/, () => '<style>' + style + '</style>')
   .replace(
     /<script type="importmap">[\s\S]*?<\/script>/,
     () => '<!-- ' + license + ' -->\n<script type="importmap">' + JSON.stringify(map) + '</script>',
   )
   .replace('<script src="src/gallery.js"></script>', () => '<script>' + gallery + '</script>')
   .replace('./src/controls.mjs', 'dreamclass/controls')
-  .replace('id="files">{}</script>', () => 'id="files">' + JSON.stringify(files) + '</script>');
+  .replace('./src/spirit-controls.mjs', 'dreamclass/spirit-controls')
+  .replace(
+    /<script type="application\/json" id="files">[\s\S]*?<\/script>/,
+    () => '<script type="application/json" id="files">' + JSON.stringify(files) + '</script>',
+  );
 await writeFile('3D.html', page);

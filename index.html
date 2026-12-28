@@ -1,109 +1,166 @@
 <!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fbfaf6">
-  <title>몽몽이와 해몽이 · 드림클래스 겨울캠프</title>
-  <link rel="stylesheet" href="src/viewer.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-        "@napi-rs/canvas": "./src/browser-canvas.mjs"
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fbfaf6" />
+    <title>몽몽이와 해몽이 · 드림클래스 겨울캠프</title>
+    <link rel="stylesheet" href="src/viewer.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "@napi-rs/canvas": "./src/browser-canvas.mjs"
+        }
       }
-    }
-  </script>
-</head>
-<body>
-  <header>
-    <div class="brand">
-      <svg width="52" height="52" viewBox="0 0 60 60" aria-hidden="true">
-        <g fill="#ffbd43"><circle cx="13" cy="15" r="10"/><circle cx="47" cy="15" r="10"/></g>
-        <path fill="#ff9425" d="M3 33C3-2 57-2 57 33Q57 54 30 57Q3 54 3 33"/>
-        <ellipse fill="#ffe5af" cx="30" cy="34" rx="21" ry="17"/>
-        <g fill="#233d3c"><ellipse cx="20" cy="32" rx="2.8" ry="3.8"/><ellipse cx="40" cy="32" rx="2.8" ry="3.8"/><ellipse cx="30" cy="36" rx="3.4" ry="2.6"/></g>
-        <path d="M24 41Q30 46 36 41" fill="none" stroke="#233d3c" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <div><small>드림클래스 겨울캠프</small><h1>몽몽이와 해몽이</h1></div>
-    </div>
-    <nav id="pages" aria-label="보기 선택">
-      <button data-view="viewer" aria-pressed="true">3D 뷰어</button>
-      <button data-view="gallery" aria-pressed="false">사진 모음</button>
-      <button data-view="videos" aria-pressed="false" hidden>영상</button>
-    </nav>
-  </header>
-  <main>
-    <div id="viewer">
-      <section class="studio" aria-label="3D 캐릭터">
-        <nav class="segments" aria-label="캐릭터 선택">
-          <button data-cast="both" aria-pressed="true">함께</button>
-          <button data-cast="mongmong" aria-pressed="false">몽몽이</button>
-          <button data-cast="haemong" aria-pressed="false">해몽이</button>
-        </nav>
-        <div id="stage">
-          <canvas aria-label="드래그로 회전할 수 있는 몽몽이와 해몽이"></canvas>
-          <p id="status" role="status">캐릭터를 준비하고 있습니다…</p>
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="52" height="52" viewBox="0 0 60 60" aria-hidden="true">
+          <g fill="#ffbd43">
+            <circle cx="13" cy="15" r="10" />
+            <circle cx="47" cy="15" r="10" />
+          </g>
+          <path fill="#ff9425" d="M3 33C3-2 57-2 57 33Q57 54 30 57Q3 54 3 33" />
+          <ellipse fill="#ffe5af" cx="30" cy="34" rx="21" ry="17" />
+          <g fill="#233d3c">
+            <ellipse cx="20" cy="32" rx="2.8" ry="3.8" />
+            <ellipse cx="40" cy="32" rx="2.8" ry="3.8" />
+            <ellipse cx="30" cy="36" rx="3.4" ry="2.6" />
+          </g>
+          <path
+            d="M24 41Q30 46 36 41"
+            fill="none"
+            stroke="#233d3c"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+        <div>
+          <small>드림클래스 겨울캠프</small>
+          <h1>몽몽이와 해몽이</h1>
         </div>
-        <div class="camera">
-          <nav aria-label="카메라 시점">
-            <button data-angle="0" aria-pressed="true">정면</button>
-            <button data-angle="45">사선</button>
-            <button data-angle="90">옆면</button>
-            <button data-angle="180">뒷면</button>
+      </div>
+      <nav id="pages" aria-label="보기 선택">
+        <button data-view="viewer" aria-pressed="true">3D 뷰어</button>
+        <button data-view="gallery" aria-pressed="false">사진 모음</button>
+        <button data-view="spirits" aria-pressed="false">영혼 장면</button>
+        <button data-view="videos" aria-pressed="false" hidden>영상</button>
+      </nav>
+    </header>
+    <main>
+      <div id="viewer">
+        <section class="studio" aria-label="3D 캐릭터">
+          <nav class="segments" aria-label="캐릭터 선택">
+            <button data-cast="both" aria-pressed="true">함께</button>
+            <button data-cast="mongmong" aria-pressed="false">몽몽이</button>
+            <button data-cast="haemong" aria-pressed="false">해몽이</button>
           </nav>
-          <p>드래그로 회전 · 휠 또는 두 손가락으로 확대</p>
+          <div id="stage">
+            <canvas aria-label="드래그로 회전할 수 있는 몽몽이와 해몽이"></canvas>
+            <p id="status" role="status">캐릭터를 준비하고 있습니다…</p>
+          </div>
+          <div class="camera">
+            <nav aria-label="카메라 시점">
+              <button data-angle="0" aria-pressed="true">정면</button>
+              <button data-angle="45">사선</button>
+              <button data-angle="90">옆면</button>
+              <button data-angle="180">뒷면</button>
+            </nav>
+            <p>드래그로 회전 · 휠 또는 두 손가락으로 확대</p>
+          </div>
+        </section>
+        <aside>
+          <fieldset id="settings" disabled>
+            <h2>동작</h2>
+            <nav id="actions" aria-label="동작 선택"></nav>
+            <div id="time">
+              <button id="play">멈춤</button>
+              <input
+                id="seek"
+                aria-label="재생 시점"
+                type="range"
+                min="0"
+                max="7.999"
+                step="0.001"
+                value="0"
+              />
+              <output id="clock" for="seek">0.0초</output>
+            </div>
+            <h2>자세 조절</h2>
+            <nav id="tune" aria-label="자세를 조절할 캐릭터">
+              <button data-target="mongmong" aria-pressed="true">몽몽이</button>
+              <button data-target="haemong" aria-pressed="false">해몽이</button>
+            </nav>
+            <div id="sliders"></div>
+            <button id="clear">선택한 캐릭터 초기화</button>
+          </fieldset>
+        </aside>
+      </div>
+      <section id="gallery" hidden>
+        <nav id="filters" aria-label="사진 분류"></nav>
+        <div id="photos"></div>
+      </section>
+      <section id="videos" hidden>
+        <nav id="clips" aria-label="영상 선택"></nav>
+        <video controls loop playsinline muted preload="none" aria-label="캐릭터 동작 영상"></video>
+      </section>
+      <section id="spirits" hidden>
+        <div id="spirit-layout">
+          <section class="spirit-studio" aria-label="영혼 장면 3D 미리보기">
+            <div id="spirit-stage">
+              <canvas id="spirit-canvas" aria-label="영혼 캐릭터 장면"></canvas>
+              <p id="spirit-status">영혼 장면을 준비하고 있습니다…</p>
+            </div>
+            <div class="spirit-caption">
+              <span id="spirit-badge">1일차</span>
+              <div>
+                <h2 id="spirit-title">캠프 등록 · 긴장한 인터뷰</h2>
+                <p id="spirit-description"></p>
+              </div>
+            </div>
+          </section>
+          <aside class="spirit-panel">
+            <h2>일차 선택</h2>
+            <nav id="spirit-days" aria-label="캠프 일차"></nav>
+            <h2>장면 선택</h2>
+            <nav id="spirit-scenes" aria-label="영혼 장면"></nav>
+            <p class="spirit-note">
+              영혼은 몸에 들어가는 장면 전에 떠오르는 빛으로 표현했습니다. 여기서 장면별 동작과 감정선을
+              먼저 확인할 수 있습니다.
+            </p>
+          </aside>
         </div>
       </section>
-      <aside>
-        <fieldset id="settings" disabled>
-          <h2>동작</h2>
-          <nav id="actions" aria-label="동작 선택"></nav>
-          <div id="time">
-            <button id="play">멈춤</button>
-            <input id="seek" aria-label="재생 시점" type="range" min="0" max="7.999" step="0.001" value="0">
-            <output id="clock" for="seek">0.0초</output>
-          </div>
-          <h2>자세 조절</h2>
-          <nav id="tune" aria-label="자세를 조절할 캐릭터">
-            <button data-target="mongmong" aria-pressed="true">몽몽이</button>
-            <button data-target="haemong" aria-pressed="false">해몽이</button>
-          </nav>
-          <div id="sliders"></div>
-          <button id="clear">선택한 캐릭터 초기화</button>
-        </fieldset>
-      </aside>
-    </div>
-    <section id="gallery" hidden>
-      <nav id="filters" aria-label="사진 분류"></nav>
-      <div id="photos"></div>
-    </section>
-    <section id="videos" hidden>
-      <nav id="clips" aria-label="영상 선택"></nav>
-      <video controls loop playsinline muted preload="none" aria-label="캐릭터 동작 영상"></video>
-    </section>
-  </main>
-  <dialog aria-labelledby="caption">
-    <div class="toolbar">
-      <h2 id="caption"></h2>
-      <a id="download" download>사진 저장</a>
-      <button id="close" aria-label="닫기">닫기</button>
-    </div>
-    <div id="lightbox"><img alt="" id="large"></div>
-    <div class="toolbar">
-      <button id="prev">← 이전</button>
-      <span id="count"></span>
-      <button id="next">다음 →</button>
-    </div>
-  </dialog>
-  <script type="application/json" id="files">{}</script>
-  <script src="src/gallery.js"></script>
-  <script type="module">
-    import('./src/controls.mjs').catch((error) => {
-      document.getElementById('status').textContent = '3D 화면을 불러오지 못했습니다. 사진 모음에서 캐릭터를 확인해 주세요.';
-      console.error(error);
-    });
-  </script>
-</body>
+    </main>
+    <dialog aria-labelledby="caption">
+      <div class="toolbar">
+        <h2 id="caption"></h2>
+        <a id="download" download>사진 저장</a>
+        <button id="close" aria-label="닫기">닫기</button>
+      </div>
+      <div id="lightbox"><img alt="" id="large" /></div>
+      <div class="toolbar">
+        <button id="prev">← 이전</button>
+        <span id="count"></span>
+        <button id="next">다음 →</button>
+      </div>
+    </dialog>
+    <script type="application/json" id="files">
+      {}
+    </script>
+    <script src="src/gallery.js"></script>
+    <script type="module">
+      import('./src/controls.mjs')
+        .then(() => import('./src/spirit-controls.mjs'))
+        .catch((error) => {
+          document.getElementById('status').textContent =
+            '3D 화면을 불러오지 못했습니다. 사진 모음에서 캐릭터를 확인해 주세요.';
+          console.error(error);
+        });
+    </script>
+  </body>
 </html>
