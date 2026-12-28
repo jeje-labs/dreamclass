@@ -13,7 +13,7 @@ def cloth_tap(pitch):
     thud = np.sin(TAU * pitch * time) * np.exp(-time * 47)
     fleece = breeze(0.28, 210, 1020) * np.exp(-time * 42)
     fibres = breeze(0.28, 960, 4800) * np.exp(-time * 68)
-    return attack * (0.53 * thud + 0.49 * fleece + 0.17 * fibres)
+    return attack * (0.53 * thud + 0.39 * fleece + 0.12 * fibres)
 
 
 def waking():
@@ -29,7 +29,7 @@ def waking():
     place(track, taps, 2.4, 1, -0.14)
     place(track, air(0.26, 550, 2280), 2.88, 0.031, -0.31)
     play(track, 3.11, 74, 0.034, "glass", 1.8, -0.24)
-    save(room(track, 0.059), "sync/day2-sleep", 0.32)
+    save(room(track, 0.059), "sync/day2-sleep", 0.175)
 
 
 def whisper():
@@ -42,8 +42,8 @@ def whisper():
             place(track, air(length, 770, formant), start + offset, gain, -0.55)
     place(track, air(0.62, 240, 920), 2.41, 0.031, -0.15)
     place(track, air(0.55, 180, 990), 4.31, 0.035, 0.12)
-    save(room(track, 0.064), "sync/day2-whisper", 0.126)
-    save(track[:, ::-1].copy(), "sync/day2-whisper-right", 0.126)
+    save(room(track, 0.064), "sync/day2-whisper", 0.048)
+    save(track[:, ::-1].copy(), "sync/day2-whisper-right", 0.048)
 
 
 def glow():
@@ -57,9 +57,9 @@ def glow():
         play(light, start, pitch, level, "glass", 1.7, pan)
     save(room(light, 0.23), "sfx/starlight", 0.144)
     track = silence(5)
-    place(track, swell, 0.03, 0.61, -0.22)
+    place(track, swell, 0.03, 0.33, -0.22)
     place(track, light, 0.93, 0.56, 0.11)
-    place(track, air(1.4, 180, 1170), 3.39, 0.02)
+    place(track, air(1.4, 180, 1170), 3.39, 0.006)
     save(track, "sync/group-bye", 0.15)
     save(track, "sync/day4-spirit", 0.15)
 
@@ -70,11 +70,11 @@ def group():
         pan = 0.48 * (index - 1)
         place(track, air(0.52, 230, 1210), start, 0.039, pan)
         place(track, air(0.34, 370, 1690), start + 0.56, 0.02, pan)
-    save(track, "sync/group-talk", 0.1)
+    save(track, "sync/group-talk", 0.025)
     dance = silence(5)
     for beat in range(8):
         place(dance, air(0.46, 170, 990), 0.02 + beat * 0.625, 0.044, (-1)**beat * 0.32)
-    save(dance, "sync/group-dance", 0.091)
+    save(dance, "sync/group-dance", 0.022)
 
 
 if __name__ == "__main__":
