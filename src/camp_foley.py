@@ -77,8 +77,61 @@ def group():
     save(dance, "sync/group-dance", 0.022)
 
 
+def major_fair():
+    coat = silence(5)
+    place(coat, air(0.81, 360, 1930), 1.96, 0.022)
+    play(coat, 2.31, 78, 0.13, "glass", 1.9, -0.1)
+    play(coat, 2.63, 81, 0.074, "glass", 1.68, 0.17)
+    place(coat, air(0.56, 250, 1150), 3.21, 0.008)
+    save(room(coat, 0.15), "sync/day2-pharmacy-haemong", 0.108)
+
+    shoulder = silence(5)
+    place(shoulder, air(0.96, 180, 1250), 0.08, 0.015, 0.15)
+    play(shoulder, 0.26, 81, 0.094, "glass", 1.98)
+    place(shoulder, cloth_tap(145), 1.36, 0.112)
+    place(shoulder, air(0.68, 410, 1540), 1.94, 0.006)
+    save(room(shoulder, 0.1), "sync/day2-pharmacy-mongmong", 0.087)
+
+
+def circle_dance():
+    track = silence(5)
+    for step in range(6):
+        start = step * 60 / 72
+        pan = -0.32 * np.cos(step * TAU / 6)
+        place(track, air(0.55, 250, 1450), start + 0.06, 0.013, pan)
+        place(track, cloth_tap(133 + step % 2 * 17), start + 0.78, 0.062, -pan)
+    save(room(track, 0.064), "sync/day1-team", 0.047, 0.04)
+
+
+def spoon_touch(frequency):
+    time = timeline(0.37)
+    ring = sum(level * np.sin(TAU * time * frequency * ratio) * np.exp(-decay * time)
+               for ratio, level, decay in [(1, 0.62, 22), (1.67, 0.26, 31), (2.54, 0.12, 54)])
+    impact = breeze(0.37, 650, 3700) * np.exp(-104 * time)
+    return (ring + 0.19 * impact) * (1 - np.exp(-850 * time))
+
+
+def meals():
+    for name, dinner in [('lunch', False), ('dinner', True)]:
+        track = silence(5)
+        for side in [-1, 1]:
+            delay = (0.48 if side < 0 else 0) if dinner else (0.44 if side > 0 else 0)
+            bite = delay + (2.06 if dinner else 1.53)
+            pan = side * 0.38
+            tone = 1070 if dinner else 1280
+            place(track, air(0.26, 580, 2580), delay + 0.21, 0.011, pan)
+            place(track, spoon_touch(tone + 93 * side), delay + 0.37, 0.18, pan)
+            if dinner:
+                place(track, air(0.64, 410, 1840), delay + 1.12, 0.016, pan)
+            place(track, spoon_touch(tone - 73 * side), bite + 1.11, 0.116, pan)
+        save(room(track, 0.055), 'sync/day1-' + name, 0.056)
+
+
 if __name__ == "__main__":
     waking()
     whisper()
     glow()
     group()
+    major_fair()
+    circle_dance()
+    meals()

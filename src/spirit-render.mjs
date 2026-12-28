@@ -7,7 +7,11 @@ const threePath = 'node_modules/three/';
 const moduleNames = [
   'spirit-scenes',
   'spirit-acting',
+  'spirit-circle',
   'spirit-group',
+  'spirit-fair',
+  'spirit-meals',
+  'meal-table',
   'spirit-light',
   'spirit-float',
   'spirit-props',
@@ -91,6 +95,8 @@ try {
     await mkdir(folder, { recursive: true });
     await page.evaluate((scene) => {
       if (scene.startsWith('group-')) window.spirit.resize(960, 540);
+      else if (['day1-team', 'day1-lunch', 'day1-dinner'].includes(scene))
+        window.spirit.resize(1080, 1080);
       else window.spirit.resize(720, 720);
       window.spirit.setScene(scene);
     }, scene);
@@ -120,7 +126,9 @@ try {
         '4',
         '-pix_fmt',
         'yuva444p10le',
-        ...(scene.startsWith('group-') ? ['-alpha_bits', '8', '-qscale:v', '9'] : []),
+        ...(scene.startsWith('group-') || ['day1-team', 'day1-lunch', 'day1-dinner'].includes(scene)
+          ? ['-alpha_bits', '8', '-qscale:v', '9']
+          : []),
         video,
       ],
       { stdio: 'inherit' },

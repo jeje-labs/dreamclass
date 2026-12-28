@@ -34,6 +34,10 @@
   };
   const clips = [
     ['camp-preview.mp4', '캠프 · 음악과 효과음'],
+    ['camp-meals-preview.mp4', '함께 먹는 점심과 저녁'],
+    ['camp-team-preview.mp4', '드림팀 · 손잡고 둥글게'],
+    ['camp-pharmacy-preview.mp4', '전공 박람회 · 약사 가운과 어깨 인사'],
+    ['camp-whisper-preview.mp4', '첫 인터뷰 · 양방향 귓속말'],
     ['motion.mp4', '대화와 인사'],
     ['idle.mp4', '대기'],
     ['wave.mp4', '손 흔들기'],
@@ -105,14 +109,16 @@
 
   function selectClip(name) {
     video.pause();
-    video.muted = name !== 'camp-preview.mp4';
+    video.muted = !name.startsWith('camp-');
+    video.dataset.clip = name;
     video.src = asset(name);
     video.preload = 'metadata';
     video.load();
   }
 
   function setActive(nav, selected) {
-    for (const button of nav.children) button.setAttribute('aria-pressed', String(button === selected));
+    for (const button of nav.querySelectorAll('button'))
+      button.setAttribute('aria-pressed', String(button === selected));
   }
 
   function menu(id, entries, select) {
@@ -145,7 +151,17 @@
   );
   menu('clips', clips, selectClip);
   document.querySelector('[data-view="videos"]').hidden = !clips.length;
-  for (const button of get('pages').children) button.onclick = () => switchPage(button);
+  for (const button of document.querySelectorAll('#pages [data-view]')) {
+    button.onclick = () => {
+      switchPage(button);
+      if (location.protocol === 'file:') return;
+      const view = button.dataset.view;
+      const scene = document.querySelector('#spirit-scenes [aria-pressed="true"]')?.dataset.scene;
+      const path = view === 'spirits' && scene ? 'spirits/' + scene : view;
+      history.replaceState(null, '', '#' + path);
+    };
+  }
+  if (location.hash === '#gallery') document.querySelector('[data-view="gallery"]').click();
   get('close').onclick = () => dialog.close();
   get('prev').onclick = () => showPhoto(current - 1);
   get('next').onclick = () => showPhoto(current + 1);

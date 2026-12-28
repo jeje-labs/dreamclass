@@ -71,7 +71,7 @@ function backpack(torso) {
   }
 }
 
-function chestDepth(body) {
+export function chestDepth(body) {
   const { position, uv } = body.geometry.attributes;
   const profile = [];
   for (let i = 0; i < position.count && uv.getX(i) === 0; i++) {

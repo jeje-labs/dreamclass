@@ -10,6 +10,8 @@ __pycache__/
 
 # Generated viewer, models and media
 /3D.html
+/편집노트.html
+/장면목록.csv
 /camp-audio/
 /models/
 /png/

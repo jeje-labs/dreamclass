@@ -1,4 +1,9 @@
 import { createSpiritScene, getSpiritScene, spiritDays } from './spirit-scenes.mjs';
+import { followPreview, showNotes } from './notes-panel.mjs';
+
+const page = document.getElementById('spirits');
+const notes = document.getElementById('scene-notes');
+followPreview(document.querySelector('#videos video'), document.getElementById('clip-notes'));
 
 const canvas = document.getElementById('spirit-canvas');
 const dayNav = document.getElementById('spirit-days');
@@ -31,10 +36,14 @@ function selectScene(id) {
   const info = getSpiritScene(id);
   if (!info) return;
   state.scene = id;
+  if (!page.hidden && location.protocol !== 'file:') {
+    history.replaceState(null, '', '#spirits/' + id);
+  }
   state.start = performance.now();
   spiritView?.setScene(id);
   title.textContent = info.title;
   description.textContent = info.description;
+  showNotes(notes, id);
   badge.textContent = info.day;
   sceneNav.querySelectorAll('button').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.scene === id));
@@ -55,7 +64,6 @@ for (const day of spiritDays) {
 renderScenes(state.day);
 selectScene(state.scene);
 
-const page = document.getElementById('spirits');
 const status = document.getElementById('spirit-status');
 let loading = false;
 let frame;
@@ -98,5 +106,15 @@ async function showPreview() {
 
 new MutationObserver(showPreview).observe(page, { attributeFilter: ['hidden'] });
 document.addEventListener('visibilitychange', showPreview);
-if (location.hash === '#spirits') document.querySelector('[data-view="spirits"]').click();
-else showPreview();
+function openLinkedScene() {
+  const [tab, scene] = location.hash.split('/');
+  if (tab !== '#spirits') return;
+  const day = spiritDays.find(({ scenes }) => scenes.some(([id]) => id === scene));
+  if (day) {
+    renderScenes(day.id);
+    selectScene(scene);
+  }
+  document.querySelector('[data-view="spirits"]').click();
+}
+window.addEventListener('hashchange', openLinkedScene);
+openLinkedScene();

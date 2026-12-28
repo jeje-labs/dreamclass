@@ -18,8 +18,7 @@ const formations = {
   'group-bye': [0, 1, 2, 3, 4],
 };
 
-function groupMember(index) {
-  const role = index % 2 ? 'haemong' : 'mongmong';
+export function groupMember(role) {
   const model = actor(role);
   const apply = bindActor(model);
   model.traverse((node) => {
@@ -92,7 +91,7 @@ export function groupPlayers(stage) {
     if (!order) return;
     if (!members.length) {
       for (let i = 0; i < 5; i++) {
-        const member = groupMember(i);
+        const member = groupMember(i % 2 ? 'haemong' : 'mongmong');
         members.push(member);
         group.add(member.model);
       }

@@ -181,6 +181,7 @@ function setLimbs(parts, p, side) {
   const joint = (key) => parts[key + side];
   const value = (key) => p[key + side] ?? 0;
   poseArm(joint, value, sign, p.sway ?? 0);
+  joint('Hip').move(sign * (p.seatWidth ?? 0), p.seatDrop ?? 0, p.seatDepth ?? 0);
   joint('Leg').rotate(-value('leg'), 0, sign * value('abduct'));
   joint('Knee').rotate(value('knee'), 0, 0);
   joint('Ankle').rotate(-value('ankle'), 0, 0);

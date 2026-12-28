@@ -49,6 +49,7 @@
         <button data-view="gallery" aria-pressed="false">사진 모음</button>
         <button data-view="spirits" aria-pressed="false">영혼 장면</button>
         <button data-view="videos" aria-pressed="false" hidden>영상</button>
+        <a id="guide" href="notes/">편집 노트</a>
       </nav>
     </header>
     <main>
@@ -107,6 +108,7 @@
       <section id="videos" hidden>
         <nav id="clips" aria-label="영상 선택"></nav>
         <video controls loop playsinline muted preload="none" aria-label="캐릭터 동작 영상"></video>
+        <section class="edit-notes" id="clip-notes" aria-label="영상 편집 코멘트"></section>
       </section>
       <section id="spirits" hidden>
         <div id="spirit-layout">
@@ -128,8 +130,9 @@
             <nav id="spirit-days" aria-label="캠프 일차"></nav>
             <h2>장면 선택</h2>
             <nav id="spirit-scenes" aria-label="영혼 장면"></nav>
+            <section class="edit-notes" id="scene-notes" aria-label="장면별 편집 코멘트"></section>
             <p class="spirit-note">
-              남색 배경은 미리보기용입니다. 편집용 MOV에는 캐릭터와 빛만 담깁니다.
+              편집용 MOV는 배경이 투명합니다. 자막 후보와 남색 배경은 영상에 포함되지 않습니다.
             </p>
           </aside>
         </div>

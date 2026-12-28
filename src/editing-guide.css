@@ -1,0 +1,294 @@
+:root {
+  font:
+    15px/1.58 'Pretendard',
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+  color: #173d42;
+  background: #f8f8f4;
+  word-break: keep-all;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 76px;
+}
+body {
+  margin: 0 auto;
+  max-width: 1390px;
+  padding: 30px clamp(14px, 3vw, 48px);
+}
+h1,
+h2,
+h3,
+p,
+blockquote {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 40px);
+  letter-spacing: -0.05em;
+}
+h2 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  margin: 32px 0 14px;
+}
+h2 span {
+  font-size: 15px;
+  color: #537276;
+  margin-left: 10px;
+  font-weight: 500;
+}
+h3 {
+  font-size: 18px;
+  letter-spacing: -0.035em;
+}
+a {
+  color: #126366;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+a:hover {
+  text-decoration: underline;
+}
+header {
+  border-radius: 24px;
+  padding: clamp(22px, 4vw, 44px);
+  background: #103f46;
+  color: #fff;
+}
+small {
+  font-weight: 750;
+  letter-spacing: 0.055em;
+}
+header small {
+  color: #ffce83;
+}
+header p {
+  color: #c7e6df;
+}
+.tools,
+nav,
+.files {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tools {
+  margin-top: 24px;
+}
+.tools a,
+nav a {
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.tools a {
+  background: #ffffff18;
+  color: white;
+}
+.tools a:first-child {
+  background: #ffcb73;
+  color: #19393b;
+}
+nav {
+  position: sticky;
+  top: 0;
+  padding: 13px 0;
+  background: #f8f8f4f7;
+  z-index: 1;
+  border-bottom: 1px solid #d6e3df;
+}
+nav a {
+  background: #e4efeb;
+}
+.tip,
+footer {
+  color: #516970;
+  font-size: 14px;
+  margin: 18px 0 20px;
+}
+.tip b,
+.sound b {
+  color: #195e60;
+  margin-right: 6px;
+}
+.grid,
+.scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+article {
+  border: 1px solid #dce5e2;
+  border-radius: 18px;
+  background: white;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.scene {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+}
+.still {
+  position: relative;
+  display: grid;
+  align-items: center;
+  background: #192741;
+}
+img {
+  display: block;
+  width: 100%;
+}
+.still span {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  font: 600 13px/1.5 monospace;
+  letter-spacing: 0.04em;
+  color: #ffdc9e;
+  background: #192741cc;
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.copy,
+.score {
+  padding: 19px;
+}
+blockquote {
+  margin: 10px 0;
+  font-weight: 650;
+  color: #935018;
+}
+blockquote b {
+  font-size: 12px;
+  margin-right: 4px;
+}
+.sound {
+  margin-top: 8px;
+  color: #50676a;
+  font-size: 14px;
+}
+.files {
+  border-top: 1px solid #dce5e2;
+  margin-top: 14px;
+  padding-top: 10px;
+  gap: 6px 14px;
+  font-size: 13px;
+}
+.files b,
+.score b {
+  font-size: 11px;
+  margin-right: 4px;
+}
+.scores {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.score small {
+  color: #935018;
+}
+.score p,
+.score a {
+  font-size: 14px;
+}
+audio {
+  width: 100%;
+  height: 36px;
+  margin-top: auto;
+}
+footer {
+  padding: 14px 0;
+  border-top: 1px solid #dce5e2;
+}
+@media (max-width: 1080px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .scores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .scene,
+  .scores {
+    grid-template-columns: 1fr;
+  }
+  nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+  }
+  nav a {
+    flex: none;
+  }
+  .still img {
+    max-width: 260px;
+    margin: auto;
+  }
+  h2 span {
+    display: block;
+    margin-left: 0;
+  }
+}
+@media print {
+  nav,
+  .tools,
+  audio,
+  footer {
+    display: none;
+  }
+  body {
+    padding: 0;
+    font-size: 11pt;
+  }
+  header {
+    background: white;
+    color: #173d42;
+    padding: 0;
+  }
+  header p,
+  header small {
+    color: #173d42;
+  }
+  .grid,
+  .scores {
+    display: block;
+  }
+  article {
+    margin-bottom: 12px;
+  }
+  h2 {
+    break-after: avoid;
+  }
+  .still {
+    background: white;
+  }
+  .still img {
+    max-height: 180px;
+    object-fit: contain;
+  }
+  .scene {
+    grid-template-columns: 26% 74%;
+  }
+}
+
+.play {
+  display: inline-flex;
+  background: #e4f3ef;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-weight: 750;
+}
+.scene:target {
+  outline: 2px solid #d67726;
+  outline-offset: 2px;
+}

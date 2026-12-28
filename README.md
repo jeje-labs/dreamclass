@@ -1,6 +1,6 @@
 # Dreamclass · 몽몽이와 해몽이
 
-**[3D 뷰어와 사진 모음 열기](https://jeje-labs.github.io/dreamclass/)** · [제자리 걷기 바로 보기](https://jeje-labs.github.io/dreamclass/#walk)
+**[3D 뷰어](https://jejelabs.com/dreamclass/)** · [사진 모음](https://jejelabs.com/dreamclass/#gallery) · [일차별 장면과 편집 노트](https://jejelabs.com/dreamclass/notes/) · [제자리 걷기](https://jejelabs.com/dreamclass/#walk)
 
 주황 후드를 쓴 멘티 **몽몽이**와 둥근 안경을 쓴 대학생 멘토 **해몽이**를 Three.js로 만들었습니다.
 
@@ -42,7 +42,7 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 **동작**에서 대기, 말하기, 인사, 제자리 걷기, 주고받기 중 하나를 선택하세요. **자세 조절**에서 캐릭터를 고른 뒤 슬라이더를 움직이면 재생이 멈춥니다. 이때 손바닥 방향, 손가락 움직임, 시선, 고개 각도를 각각 조절할 수 있습니다.
 
-영상도 함께 보려면 `npm run viewer -- ./media`처럼 영상 폴더 경로를 지정하세요. 해당 폴더의 `motion.mp4`, `idle.mp4`, `wave.mp4`, `walk.mp4`, `comparison.mp4` 중 존재하는 파일만 오프라인 HTML에 포함됩니다. 공개 페이지에서는 3D 동작과 사진만 제공합니다.
+영상도 함께 보려면 `npm run viewer -- ./media`처럼 영상 폴더 경로를 지정하세요. 해당 폴더의 `motion.mp4`, `idle.mp4`, `wave.mp4`, `walk.mp4`, `comparison.mp4` 중 존재하는 파일만 오프라인 HTML에 포함됩니다. 공개 페이지에서는 3D 동작, 예시 사진, 장면별 편집 코멘트를 볼 수 있습니다.
 
 ### 합성용 영혼 영상 만들기
 
@@ -50,7 +50,7 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 ![몽몽이와 해몽이의 기본 영혼과 반짝이 버전](docs/examples/spirit-motion.png)
 
-영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 4개, 1~4일차 장면 13개, 단체 장면 3개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 기본 영혼과 일차별 영상은 720×720, 단체 영상은 960×540입니다. 모두 30fps로 5초 동안 재생됩니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
+영혼 장면은 `npm run spirits`로 렌더링합니다. 기본 영혼 4개, 1~4일차 장면 15개, 단체 장면 3개가 `spirit-video/`에 투명 알파가 포함된 ProRes 4444 `.mov` 파일로 생성됩니다. 드림팀과 점심·저녁은 1080×1080, 단체 탭 영상은 960×540, 나머지 영상은 720×720입니다. 모두 30fps로 5초 동안 재생됩니다. 남색 배경은 미리보기에만 표시됩니다. Chrome과 FFmpeg가 필요합니다. 프레임별 투명 PNG는 `.cache/spirit-video/`에 저장되며, 영상 파일과 PNG는 저장소에 올리지 않습니다.
 
 ```sh
 npm run spirits
@@ -63,7 +63,26 @@ node src/spirit-render.mjs mongmong-spirit mongmong-sparkles haemong-spirit haem
 node src/spirit-render.mjs day2-whisper day3-dreaming day4-spirit
 ```
 
+드림팀 만들기(`day1-team.mov`)에서는 몽몽이 다섯과 해몽이 한 명이 손을 잡고 원을 그립니다. 1일차 음악의 여섯 박자에 맞춰 세 번씩 양쪽으로 움직입니다. 투명 영상을 이어 붙이면 같은 동작이 반복됩니다.
+
+식사 장면에는 공용 식탁과 두 의자, 식기가 함께 들어 있습니다. 점심(`day1-lunch.mov`)에는 몽몽이가 먼저 볶음밥을 먹고, 저녁(`day1-dinner.mov`)에는 해몽이가 먼저 수프를 식혀 먹습니다. 두 장면은 각각 같은 이름의 WAV와 시작점을 맞춰 주세요.
+
 첫 인터뷰는 두 캐릭터가 같은 사람의 귀를 향해 몸을 숙이고 차례로 응원합니다. 화면 왼쪽으로 다가가는 장면은 `day2-whisper.mov`, 오른쪽으로 다가가는 장면은 `day2-whisper-right.mov`입니다. 1.8초에 몽몽이의 입이 인터뷰하는 분의 귀 옆에 오도록 영상을 배치해 주세요. 3.7초에 해몽이가 그 자리를 이어받습니다.
+
+전공 박람회는 두 영상을 따로 합성할 수 있습니다.
+
+- `day2-pharmacy-haemong.mov`에는 책상과 의자가 포함됩니다. 해몽이가 설명을 듣다가 2.04~2.72초에 약사 가운을 입습니다.
+- `day2-pharmacy-mongmong.mov`에는 몽몽이만 등장합니다. 화면에서 멘토 얼굴 오른쪽에 두고 1.7초에 반바지 밑부분이 어깨선에 닿도록 맞춰 주세요. 어깨가 움직이면 이 지점을 따라 영상 위치를 조절해 주세요.
+
+### 장면별 편집 노트
+
+[기본 영혼](https://jejelabs.com/dreamclass/notes/#solo) · [1일차](https://jejelabs.com/dreamclass/notes/#day1) · [2일차](https://jejelabs.com/dreamclass/notes/#day2) · [3일차](https://jejelabs.com/dreamclass/notes/#day3) · [4일차](https://jejelabs.com/dreamclass/notes/#day4) · [단체](https://jejelabs.com/dreamclass/notes/#group)
+
+공개용 노트는 `node src/editing-guide.mjs --public`으로 생성합니다. 각 카드에서 해당 3D 장면으로 이동할 수 있습니다. 공개용 파일에는 영상과 음원, 개인 메모가 포함되지 않습니다.
+
+영혼 장면을 모두 렌더링한 뒤 `node src/editing-guide.mjs`를 실행하면 대표 이미지와 코멘트가 담긴 `편집노트.html`과 편집자가 메모를 남길 수 있는 `장면목록.csv`가 생성됩니다. 노트는 프로젝트 폴더에 두고 열어 주세요. 영상과 음원은 같은 폴더 아래의 `spirit-video/`, `camp-audio/`를 참조합니다.
+
+자막 후보는 캐릭터의 한마디를 제안한 문구입니다. 실사 인터뷰 인용문이나 녹음된 대사가 아닙니다. 코멘트에 적힌 시간은 각 누끼 영상의 시작점을 기준으로 합니다.
 
 ### 음악과 효과음
 
@@ -78,7 +97,7 @@ python3 src/camp_preview.py
 - `camp-audio/bgm/`에 일차별 음악 4곡이 편집용 WAV와 감상용 MP3로 저장됩니다.
 - `camp-audio/sync/`의 5초짜리 WAV는 같은 이름의 MOV와 시작점을 맞춰 주세요. `day2-sleep`에서는 2.4초와 2.8초에 어깨를 두드립니다. 인터뷰에는 대사 없이 숨소리만 담았습니다.
 - `camp-audio/sfx/`에서 어깨 두드리기, 떠오르기, 별빛 효과음을 따로 고를 수 있습니다.
-- `camp-audio/preview.mp4`는 소리가 포함된 35초 미리보기입니다. 이후 `npm run viewer`를 실행하면 오프라인 HTML의 **영상** 탭에도 포함됩니다.
+- `camp-audio/preview.mp4`는 소리가 포함된 60초 미리보기입니다. `camp-audio/meals-preview.mp4`에는 점심과 저녁이 차례로 나옵니다. `camp-audio/team-preview.mp4`에서는 드림팀의 동작을 볼 수 있습니다. `camp-audio/whisper-preview.mp4`에서는 양방향 귓속말을 5초씩 볼 수 있습니다. `camp-audio/pharmacy-preview.mp4`는 전공 박람회의 두 장면을 5초씩 보여 드립니다. 다섯 영상 모두 `npm run viewer`를 실행하면 오프라인 HTML의 **영상** 탭에 포함됩니다.
 
 ## 출력 명령
 

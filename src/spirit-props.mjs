@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { createCanvas } from './browser-canvas.mjs';
+import { chestDepth } from './outfit.mjs';
+import { group, material, patch, point, sides } from './forms.mjs';
 import { wakeTime } from './spirit-acting.mjs';
 
 function labBadge() {
@@ -22,8 +24,58 @@ function labBadge() {
   return new THREE.MeshStandardMaterial({ map, alphaTest: 0.4 });
 }
 
+function coatLapels(actor) {
+  let torso;
+  actor.traverse((node) => {
+    if (node.userData.control === 'Torso') torso = node;
+  });
+  const depth = chestDepth(torso.children[0]);
+  const lapels = group(torso, 'White coat lapels');
+  const shirt = material('Jade undershirt', 0x166476);
+  const seam = material('Coat edge', 0xacced6);
+  const fabric = material('Folded cotton', 0xe6f5ff);
+  function panel(surface, z, from, to) {
+    patch(lapels, surface, {
+      center: [0, 0.5, z],
+      size: [1, 0.5],
+      at: (u, v, offset) => {
+        const y = 152 + v * 100;
+        const x = THREE.MathUtils.lerp(from(v), to(v), (u + 1) * 0.5);
+        return point(x, y, depth(x, y) + offset);
+      },
+    });
+  }
+  panel(
+    shirt,
+    7,
+    (v) => -46 * v,
+    (v) => 46 * v,
+  );
+  for (const side of sides) {
+    const inside = (v) => 43 * v;
+    const outside = (v) => 84 * v + 14 * Math.sin(v * Math.PI);
+    for (const [surface, z, trim] of [
+      [seam, 8, 0],
+      [fabric, 10, 3],
+    ]) {
+      const start = (v) => Math.min(inside(v) + trim, outside(v));
+      const end = (v) => Math.max(start(v), outside(v) - trim);
+      if (side > 0) panel(surface, z, start, end);
+      else
+        panel(
+          surface,
+          z,
+          (v) => -end(v),
+          (v) => -start(v),
+        );
+    }
+  }
+  return lapels;
+}
+
 export function labCoat(actor) {
-  const fabric = new THREE.MeshStandardMaterial({ color: 0xf6fcff });
+  const lapels = coatLapels(actor);
+  const white = new THREE.Color(0xf6fcff);
   const badge = labBadge();
   const parts = [];
   actor.traverse((node) => {
@@ -34,10 +86,15 @@ export function labCoat(actor) {
       regular.name.startsWith('knit') &&
       !node.isSkinnedMesh &&
       node.parent.userData.control !== 'Head';
-    if (print || garment) parts.push({ node, regular, coat: print ? badge : fabric });
+    if (print || garment)
+      parts.push({ node, regular, coat: print ? badge : regular.clone(), print });
   });
-  return (active) => {
-    for (const { node, regular, coat } of parts) node.material = active ? coat : regular;
+  return (amount) => {
+    lapels.visible = amount > 0.45;
+    for (const { node, regular, coat, print } of parts) {
+      if (!print) coat.color.copy(regular.color).lerp(white, amount);
+      node.material = amount > (print ? 0.45 : 0) ? coat : regular;
+    }
   };
 }
 

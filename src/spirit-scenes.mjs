@@ -5,7 +5,18 @@ import { bindActor, sample } from './motion.mjs';
 
 import { labCoat, dreamBubble } from './spirit-props.mjs';
 import { wakeup, whisper } from './spirit-acting.mjs';
-import { groupPlayers, groupScenes } from './spirit-group.mjs';
+import { mealPlayers, isMeal } from './spirit-meals.mjs';
+import { teamCircle, teamScene } from './spirit-circle.mjs';
+import { groupMember, groupPlayers, groupScenes } from './spirit-group.mjs';
+import {
+  fairMentor,
+  fairMentee,
+  listenAtDesk,
+  sitOnShoulder,
+  studyDesk,
+  dressing,
+  fairLight,
+} from './spirit-fair.mjs';
 import { createFloaters } from './spirit-float.mjs';
 import { dust, illuminate } from './spirit-light.mjs';
 import { createCanvas } from './browser-canvas.mjs';
@@ -42,14 +53,19 @@ export const spiritDays = [
         '소심하게 서 있던 몽몽이에게 해몽이가 먼저 손을 흔들어 줍니다.',
       ],
       [
-        'day1-team',
+        teamScene,
         '드림팀 만들기 · 으쌰으쌰',
-        '둘이 같은 박자로 팔을 올리며 팀이 되는 순간입니다.',
+        '몽몽이 다섯과 해몽이 한 명이 손을 맞잡고 원을 그리며 좌우로 움직입니다.',
       ],
       [
-        'day1-meal',
-        '점심과 저녁 · 같이 먹는 시간',
-        '식사 자리에서 눈을 맞추며 긴장이 풀리는 장면입니다.',
+        'day1-lunch',
+        '점심 · 달걀 볶음밥',
+        '같은 식탁에 앉아 몽몽이가 먼저 한입 뜨고 해몽이가 뒤따라 먹습니다.',
+      ],
+      [
+        'day1-dinner',
+        '저녁 · 단호박 수프',
+        '해몽이와 몽몽이가 따뜻한 수프를 한 숟갈씩 식혀 먹고 서로를 보며 웃습니다.',
       ],
     ],
   },
@@ -74,9 +90,14 @@ export const spiritDays = [
         '화면 오른쪽에 인터뷰하는 사람의 귀가 오도록 놓아 주세요. 둘이 허리를 숙여 차례로 응원합니다.',
       ],
       [
-        'day2-pharmacy',
-        '전공 박람회 · 약학과 해몽이',
-        '해몽이가 하얀 약사 가운을 입고 몽몽이에게 꿈의 직업을 보여 줍니다.',
+        fairMentor,
+        '전공 박람회 · 해몽이의 약사 가운',
+        '책상에 앉아 설명을 듣던 해몽이가 하얀 약사 가운을 입고 미소 짓습니다.',
+      ],
+      [
+        fairMentee,
+        '전공 박람회 · 어깨 위 몽몽이',
+        '몽몽이가 멘토의 어깨에 살포시 앉아 화면 왼쪽을 올려다보며 손을 흔듭니다.',
       ],
       [
         'day2-study',
@@ -93,7 +114,7 @@ export const spiritDays = [
       [
         'day3-stutter',
         '임직원 멘토링 · 같이 떠듦',
-        '몽몽이가 말을 고를 때 주변의 작은 영혼들도 함께 고개를 끄덕입니다.',
+        '몽몽이와 해몽이가 번갈아 고개를 기울이며 신나게 이야기를 나눕니다.',
       ],
       [
         'day3-dreaming',
@@ -150,25 +171,6 @@ function spiritPose(sceneId, role, time) {
     Object.assign(pose, sample('Wave', role, time % 4));
     pose.armL = mentor ? 1.12 : 0.25;
     pose.armR = mentor ? 0.25 : 0.95;
-  } else if (sceneId === 'day1-team') {
-    pose.armL = 0.56 + 0.16 * Math.sin(time * 3);
-    pose.armR = 0.56 + 0.16 * Math.sin(time * 3);
-    pose.elbowL = pose.elbowR = 0.24;
-    pose.spreadL = pose.spreadR = 0.75;
-    pose.brows = 0.3;
-    pose.nod = 0.055 * Math.sin(time * 4);
-  } else if (sceneId === 'day1-meal') {
-    pose.lean = 0.035;
-    pose.yaw = sign * 0.18;
-    pose.open = 0.2 + 0.18 * Math.max(0, Math.sin(time * 3));
-    pose.armL = 0.22;
-    pose.armR = 0.22;
-  } else if (sceneId === 'day2-pharmacy') {
-    pose.yaw = sign * 0.2;
-    pose.gaze = sign * 0.3;
-    pose.armL = mentor ? 0.72 : 0.18;
-    pose.elbowL = mentor ? 0.28 : 0.05;
-    pose.open = mentor ? 0.3 : 0.1;
   } else if (sceneId === 'day2-study') {
     pose.yaw = sign * 0.25;
     pose.lean = 0.045;
@@ -230,11 +232,29 @@ function floatPose(pose, phase, amount) {
 
 function frameCamera(camera, canvas, role) {
   const aspect = canvas.width / canvas.height;
+  camera.aspect = aspect;
+  if (isMeal(role)) {
+    const height = 7.61 / Math.min(1, aspect);
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 50));
+    if (role === 'day1-lunch') camera.position.set(2.8, 7.46, 24.79);
+    else camera.position.set(-4.45, 9.6, 23.96);
+    camera.lookAt(0, 2.24, 0.51);
+    camera.updateProjectionMatrix();
+    return;
+  }
+  if (role === teamScene) {
+    const height = 10.97 / Math.min(1, aspect);
+    camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 68));
+    camera.position.set(0, 30.69, 18.51);
+    camera.lookAt(0, 2.17, 0);
+    camera.updateProjectionMatrix();
+    return;
+  }
   const size = role === 'both' ? 7.6 : 5.44;
   const height = role === 'group' ? Math.max(6.3, 11.8 / aspect) : size / Math.min(1, aspect);
-  camera.aspect = aspect;
   camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 50));
-  camera.position.set(0, 4.085, 24.94);
+  if (role === fairMentor) camera.position.set(0, 7.45, 24.47);
+  else camera.position.set(0, 4.085, 24.94);
   camera.lookAt(0, 2.34, 0);
   camera.updateProjectionMatrix();
 }
@@ -249,7 +269,10 @@ function dayActors(pair) {
       }
     });
     return (id, time, phase) => {
+      if (!actor.visible) return;
       actor.scale.setScalar(scale);
+      if (id === fairMentor) return apply(listenAtDesk(actor, time));
+      if (id === fairMentee) return apply(sitOnShoulder(actor, time));
       actor.position.z = 0;
       if (id === 'day2-sleep') return apply(wakeup(actor, time));
       if (id.startsWith('day2-whisper')) {
@@ -299,14 +322,17 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
   const stage = new THREE.Group();
   const float = createFloaters(stage);
   const playGroup = groupPlayers(stage);
+  const circle = teamCircle(stage, groupMember);
+  const meals = mealPlayers(stage);
   const actors = dayActors(pair);
   stage.add(pair);
+  const desk = studyDesk(pair.children[1]);
   const view = await studio(image, stage);
   setupStage(view);
   const [mentee, mentor] = pair.children;
   const bubble = dreamBubble(mentee);
   const dressMentor = labCoat(mentor);
-  const dressMentee = labCoat(mentee);
+
   const lights = addNightLights(pair);
   let sceneId;
   let role;
@@ -315,9 +341,14 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
     if (!sceneMap.has(id)) throw new Error('Unknown spirit scene ' + id);
     sceneId = id;
     role = id.startsWith('day') ? 'both' : id.split('-')[0];
-    pair.visible = role === 'both';
+    const fair = id === fairMentor || id === fairMentee;
+    if (fair || id === teamScene || isMeal(id)) role = id;
+    pair.visible = role === 'both' || fair;
+    mentor.visible = id !== fairMentee;
+    mentee.visible = id !== fairMentor;
+    desk.visible = id === fairMentor;
     for (const light of lights) light.visible = id === 'day3-dreaming';
-    dressMentor(id === 'day2-pharmacy');
+    dressMentor(0);
     frameCamera(view.camera, canvas, role);
   }
 
@@ -333,12 +364,28 @@ export async function createSpiritScene(canvas, initialId = 'mongmong-sparkles')
     const phase = (2 * Math.PI * time) / clipSeconds;
     float(role, phase);
     playGroup(sceneId, time);
+    circle(sceneId === teamScene, phase);
+    meals(sceneId, time);
     if (pair.visible) {
       for (const animate of actors) animate(sceneId, time, phase);
       bubble(sceneId === 'day2-sleep' ? time : -1);
-      dressMentee(sceneId === 'day2-pharmacy' && time > 2.55);
+      if (sceneId === fairMentor) dressMentor(dressing(time));
     }
     view.draw();
+    if (sceneId === fairMentor || sceneId === fairMentee) {
+      const seated = sceneId === fairMentor;
+      illuminate(pen, image, mask, seated ? 'haemong' : 'mongmong');
+      if (!seated && time < 0.6) {
+        pen.save();
+        pen.globalCompositeOperation = 'destination-in';
+        pen.globalAlpha = THREE.MathUtils.smoothstep(time, 0.1, 0.6);
+        pen.fillRect(0, 0, canvas.width, canvas.height);
+        pen.restore();
+      }
+      fairLight(pen, time, seated);
+      return;
+    }
+    if (isMeal(sceneId)) return illuminate(pen, image, mask, 'both');
     illuminate(pen, image, mask, sceneId === 'group-talk' ? 'mongmong' : role);
     if (sceneId.startsWith('day2-whisper')) return;
     if (pair.visible || sceneId.endsWith('-sparkles')) dust(pen, phase, pair.visible);
