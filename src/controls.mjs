@@ -47,8 +47,8 @@ for (const [side, label] of [
   controls[label + '쪽 다리'] = [
     ['leg', '앞뒤로', -0.58, 0.9],
     ['abduct', '옆으로', 0, 0.54],
-    ['knee', '무릎', 0, 0.94],
-    ['ankle', '발목', -0.4, 0.4],
+    ['knee', '무릎', 0, 1.08],
+    ['ankle', '발목', -0.4, 0.65],
     ['toe', '발끝'],
   ].map(([id, ...rest]) => [id + side, ...rest]);
 }
@@ -60,7 +60,8 @@ const actions = {
   Demo: '주고받기',
   Manual: '직접 조절',
 };
-const state = { cast: 'both', target: 'mongmong', mode: 'Idle', playing: true, time: 0 };
+const initialMode = location.hash === '#walk' ? 'Walk' : 'Idle';
+const state = { cast: 'both', target: 'mongmong', mode: initialMode, playing: true, time: 0 };
 const poses = { mongmong: {}, haemong: {} };
 const sliders = new Map();
 let transition = null;

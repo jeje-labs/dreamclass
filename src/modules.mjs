@@ -9,12 +9,9 @@ async function moduleURL(path) {
 
 export const modules = {
   three: await moduleURL('build/three.module.min.js'),
-  controls: await moduleURL('examples/jsm/controls/OrbitControls.js'),
   loader: await moduleURL('examples/jsm/loaders/GLTFLoader.js'),
   'geometry-utils': await moduleURL('examples/jsm/utils/BufferGeometryUtils.js'),
 };
 
-for (const name of ['studio', 'motion']) {
-  const source = await readFile('src/' + name + '.mjs', 'base64');
-  modules[name] = 'data:text/javascript;base64,' + source;
-}
+const studio = await readFile('src/studio.mjs', 'base64');
+modules.studio = 'data:text/javascript;base64,' + studio;

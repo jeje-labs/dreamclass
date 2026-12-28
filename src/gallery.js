@@ -34,6 +34,7 @@
     ['motion.mp4', '대화와 인사'],
     ['idle.mp4', '대기'],
     ['wave.mp4', '손 흔들기'],
+    ['walk.mp4', '제자리 걷기'],
     ['comparison.mp4', '수정 전후'],
   ].filter(([name]) => files[name]);
   let visible = [];

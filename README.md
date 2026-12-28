@@ -1,6 +1,6 @@
 # Dreamclass · 몽몽이와 해몽이
 
-**[3D 뷰어와 사진 모음 열기](https://jeje-labs.github.io/dreamclass/)**
+**[3D 뷰어와 사진 모음 열기](https://jeje-labs.github.io/dreamclass/)** · [제자리 걷기 바로 보기](https://jeje-labs.github.io/dreamclass/#walk)
 
 주황 후드를 쓴 멘티 **몽몽이**와 둥근 안경을 쓴 대학생 멘토 **해몽이**를 Three.js로 만들었습니다.
 
@@ -40,7 +40,7 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 **동작**에서 대기, 말하기, 인사, 제자리 걷기, 주고받기 중 하나를 선택하세요. **자세 조절**에서 캐릭터를 고른 뒤 슬라이더를 움직이면 재생이 멈춥니다. 이때 손바닥 방향, 손가락 움직임, 시선, 고개 각도를 각각 조절할 수 있습니다.
 
-영상도 함께 보려면 `npm run viewer -- ./media`처럼 영상 폴더 경로를 지정하세요. 해당 폴더의 `motion.mp4`, `idle.mp4`, `wave.mp4`, `comparison.mp4` 중 존재하는 파일만 오프라인 HTML에 포함됩니다. 공개 페이지에서는 3D 동작과 사진만 제공합니다.
+영상도 함께 보려면 `npm run viewer -- ./media`처럼 영상 폴더 경로를 지정하세요. 해당 폴더의 `motion.mp4`, `idle.mp4`, `wave.mp4`, `walk.mp4`, `comparison.mp4` 중 존재하는 파일만 오프라인 HTML에 포함됩니다. 공개 페이지에서는 3D 동작과 사진만 제공합니다.
 
 ## 출력 명령
 
@@ -59,5 +59,6 @@ WebGL 2를 지원하는 브라우저에서 생성된 `3D.html` 파일을 여세�
 
 - `src/characters.mjs`에서 얼굴, 옷, 팔과 다리를 조립합니다.
 - `src/rig.mjs`에서 목과 관절의 회전축, 소매와 손가락 변형을 지정합니다.
+- `src/gait.mjs`에서 캐릭터의 다리 길이와 발이 닿는 위치에 맞춰 무릎과 발목의 각도를 계산합니다.
 - `src/motion.mjs`에서 시선, 고개, 손짓의 순서와 속도를 조절합니다.
 - `src/controls.mjs`에서 뷰어 조작과 동작 전환을 관리합니다.

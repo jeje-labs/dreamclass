@@ -1,3 +1,4 @@
+import { legDimensions } from './gait.mjs';
 import { hand } from './hands.mjs';
 import { sleeve } from './sleeves.mjs';
 import { addHead } from './face.mjs';
@@ -26,15 +27,12 @@ function foot(leg, fur) {
 }
 
 function leg(root, { mentor, floating }, side) {
-  const hip = group(root, side < 0 ? 'Leg.R' : 'Leg.L', [
-    side * (mentor ? 94 : 81),
-    mentor ? 299 : 232,
-    0,
-  ]);
+  const dimensions = legDimensions(mentor);
+  const hip = group(root, side < 0 ? 'Leg.R' : 'Leg.L', [side * (mentor ? 94 : 81), dimensions.hip, 0]);
   hip.rotation.y = side * 0.145;
   if (floating) hip.rotation.x = side * 0.16 + 0.08;
   const lower = group(hip, 'Lower', [0, -hip.position.y, 0]);
-  if (mentor) lower.scale.set(1.145, 1.19, 1.14);
+  if (mentor) lower.scale.set(1.145, dimensions.scale, 1.14);
   foot(lower, mentor ? color.sun : color.cream);
   const fabric = mentor ? color.navy : color.blue;
   const shorts = revolve(lower, fabric, [

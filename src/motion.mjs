@@ -1,3 +1,4 @@
+import { walk } from './gait.mjs';
 import { Euler, Quaternion, MathUtils } from 'three';
 export const elbowAngle = 1.26;
 export const bendSteps = 4;
@@ -90,32 +91,13 @@ function wave(p, time, mentor, start, end) {
   p.brows += lift * 0.38;
 }
 
-function walk(p, time) {
-  const phase = 2 * Math.PI * time;
-  const stride = Math.sin(phase);
-  p.bob = 9 * stride ** 2;
-  p.tilt += 0.036 * stride;
-  p.twist = 0.095 * stride;
-  for (const [suffix, sign] of [
-    ['L', 1],
-    ['R', -1],
-  ]) {
-    const lift = positive(sign * Math.cos(phase));
-    p['leg' + suffix] = sign * stride * 0.36 + lift * 0.32;
-    p['knee' + suffix] = lift * 0.64;
-    p['ankle' + suffix] = p['leg' + suffix] - p['knee' + suffix] + lift * 0.16;
-    p['swing' + suffix] = -sign * stride * 0.39;
-    p['toe' + suffix] = lift;
-  }
-}
-
 export function sample(mode, role, seconds) {
   const time = seconds % duration;
   const mentor = role === 'haemong';
   const p = idle(time, mentor);
   if (mode === 'Idle' || mode === 'Demo') glance(p, time, mentor, mode === 'Demo');
   if (mode === 'Talk') talk(p, time % 4, mentor, 0.24, 3.72);
-  if (mode === 'Walk') walk(p, time);
+  if (mode === 'Walk') walk(p, time, mentor);
   if (mode === 'Wave') wave(p, time % 4, mentor, 0.24, 3.76);
   if (mode === 'Demo') {
     talk(p, time, mentor, mentor ? 3.12 : 1.03, mentor ? 5.08 : 2.87);
@@ -210,7 +192,7 @@ export function bindActor(actor) {
   });
   return (pose) => {
     const breath = pose.breath ?? 0;
-    parts.Spine.move(0, pose.bob ?? 0, 0);
+    parts.Pelvis.move(0, pose.bob ?? 0, 0);
     parts.Spine.stretch(1, 1 + 0.005 * breath, 1 + 0.004 * breath);
     parts.Spine.rotate(pose.lean ?? 0, pose.twist ?? 0, pose.tilt ?? 0);
     parts.Neck.rotate(pose.nod ?? 0, pose.yaw ?? 0, pose.roll ?? 0, 'YXZ');

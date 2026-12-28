@@ -8,6 +8,7 @@ const modules = [
   'studio',
   'rig',
   'motion',
+  'gait',
   'morphs',
   'characters',
   'forms',
@@ -54,7 +55,7 @@ async function embeddedMedia(videoDirectory) {
   }
   if (videoDirectory) {
     const available = await readdir(videoDirectory);
-    for (const clip of ['motion.mp4', 'idle.mp4', 'wave.mp4', 'comparison.mp4']) {
+    for (const clip of ['motion.mp4', 'idle.mp4', 'wave.mp4', 'walk.mp4', 'comparison.mp4']) {
       if (!available.includes(clip)) continue;
       files[clip] = 'data:video/mp4;base64,' + (await readFile(join(videoDirectory, clip), 'base64'));
     }
